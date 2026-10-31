@@ -1,0 +1,10 @@
+# Corresponds to a DTO class in Java Spring
+
+# Looks like a very barebones class. 
+class Turtle:
+    def __init__(self, id, name):
+        self.turtle_id = id
+        self.turtle_name = name
+
+    def __str__(self):
+        return f'Turtle(id={self.turtle_id}, name={self.turtle_name})'
