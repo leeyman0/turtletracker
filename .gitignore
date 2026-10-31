@@ -1,0 +1,5 @@
+# Pathway from util/initdb_sqlite.py
+test/test.db
+
+# Python import detritus
+**/__pycache__/**
