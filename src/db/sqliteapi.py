@@ -1,8 +1,13 @@
 ## The sqlite api for the turtle tracker
 import sqlite3
+
+# The base class of the db api
+from db.api import TurtleApi
+
+# Types
 from turtletypes.turtle import Turtle
 
-class SqliteApi:
+class SqliteApi(TurtleApi):
     def __init__(self, pathway):
         self.pathway = pathway
         self.conn = sqlite3.connect(pathway)
