@@ -8,5 +8,5 @@ class TurtleApi(ABC):
         pass
 
     @abstractmethod
-    def insert_turtle(self, turtle : Turtle):
+    def insert_turtle(self, turtle : Turtle) -> int:
         pass
