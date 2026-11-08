@@ -1,3 +1,5 @@
+# https://pypi.org/project/mysql-connector-python/
+
 import mysql.connector
 
 # Connect to server
