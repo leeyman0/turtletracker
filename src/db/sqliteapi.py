@@ -35,3 +35,5 @@ class SqliteApi(TurtleApi):
         print("SQL: " + sql)
     
         result = self.cur.execute(sql, turtle_names)
+
+TurtleApi.register(SqliteApi)
