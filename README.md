@@ -1,12 +1,4 @@
-## Setup
-To develop this, you need a database.
-There are two ways to access one:
-1. Install Towson's VPN, sign in to your server every time
-2. Use SQLite for local development
-
-The first one doesn't work yet, it will be a task for someone else in the future. The second one works.
-
-## First Time Installation
+# First Time Installation
 You need Python 3, and you need the MySQL connector, which you can install with:
 
 ```sh
