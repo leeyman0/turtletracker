@@ -27,7 +27,7 @@ class MySqlApi(TurtleApi):
                 "SELECT TurtleID, TurtleName, Gender "
                 "FROM Turtles"
             )
-            print(sql)
+            # print(sql)
             cursor.execute(sql)
 
             results = cursor.fetchall()
@@ -81,7 +81,6 @@ class MySqlApi(TurtleApi):
                 None, # Deal with sighting.createdbyuuid later
                 sighting.datetimesubmitted
             )
-            print(sql.format(values))
              
             cursor.execute(sql, values)
             self.conn.commit()
