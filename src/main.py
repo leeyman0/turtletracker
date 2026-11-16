@@ -1,6 +1,6 @@
 from db.mysqlapi import MySqlApi as Api
 
-from gui import GUI
+from gui.gui import GUI
 
 if __name__ == "__main__":
     turtledb = Api()
