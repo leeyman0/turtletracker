@@ -2,9 +2,7 @@
 ## Do something
 
 from db.api import TurtleApi
-
 from turtletypes.turtle import Turtle
-
 from mysql.connector import connect
 
 conn_data = {
@@ -22,19 +20,63 @@ class MySqlApi(TurtleApi):
         self.conn = connect(**conn_data)
 
     def get_turtles(self):
-        with self.conn.cursor() as cur:
+        with self.conn.cursor() as cursor:
             sql = (
                 "SELECT TurtleID, TurtleName, Gender "
                 "FROM aguill1db.Turtles"
             )
             print(sql)
-            cur.execute(sql)
+            cursor.execute(sql)
 
-            results = cur.fetchall()
+            results = cursor.fetchall()
             for attrs in results:
                 yield Turtle(*attrs)
 
+    # i.e. INSERT INTO aguill1db.Turtles (Gender, TurtleName) VALUES ('M', 'Stanley');
     def insert_turtle(self, turtle):
-        pass # for now it can be left. But it must be implemented.
+        with self.conn.cursor() as cursor:
+            sql = (
+                "INSERT INTO TURTLES (Gender, TurtleName) VALUES ("
+                " %s, %s)".format(turle.gender, turtle.turtle_name)
+            )
+            cursor.execute(sql)
+            
+    def insert_turtle_sighting(self, sighting):
+        with self.conn.cursor() as cursor:
+            sql = (
+                """
+                INSERT INTO Sightings (
+                    Timestamp,
+                    Activity,
+                    OnRoadFlag,
+                    Condition,
+                    NumSCutes,
+                    Width,
+                    Height,
+                    CreatedByUUID,
+                    DateTimeSubmitted
+                ) VALUES (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+                )
+                """.format(sighting.timestamp,
+                    sighting.activity,
+                    sighting.onroadflag,
+                    sighting.condition,
+                    sighting.numscutes,
+                    sighting.width,
+                    sighting.height,
+                    sighting.createdbyuuid,
+                    sighting.datetimesubmitted)
+             )
+            cursor.execute(sql)
+            
 
 TurtleApi.register(MySqlApi)
