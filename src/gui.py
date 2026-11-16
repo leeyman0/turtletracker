@@ -90,56 +90,56 @@ class GUI:
             text = "Please describe the condition of the turtle?"
         ).grid()
         
-        addturlesightingconditiontextbox = tk.Text(
+        addturltesightingconditiontextbox = tk.Text(
             addturtlesightingframe,
             height=4
         )
         
-        addturlesightingconditiontextbox.grid()
+        addturltesightingconditiontextbox.grid()
         
         tk.Label(addturtlesightingframe,
             text = "Number of scutes?"
         ).grid()
         
-        addturlesightingnumscutestextbox = tk.Text(
+        addturltesightingnumscutestextbox = tk.Text(
             addturtlesightingframe,
             height=1
         )
         
-        addturlesightingnumscutestextbox.grid()
+        addturltesightingnumscutestextbox.grid()
         
         tk.Label(addturtlesightingframe,
             text = "Turtle height?"
         ).grid()
         
-        addturlesightingheighttextbox = tk.Text(
+        addturltesightingheighttextbox = tk.Text(
             addturtlesightingframe,
             height=1
         )
         
-        addturlesightingheighttextbox.grid()
+        addturltesightingheighttextbox.grid()
         
         tk.Label(addturtlesightingframe,
             text = "Turtle width?"
         ).grid()
         
-        addturlesightingwidthtextbox = tk.Text(
+        addturltesightingwidthtextbox = tk.Text(
             addturtlesightingframe,
             height=1
         )
         
-        addturlesightingwidthtextbox.grid()
+        addturltesightingwidthtextbox.grid()
         
         tk.Label(addturtlesightingframe,
             text = "What is your name?"
         ).grid()
         
-        addturlesightingcreatedbyuuidtextbox = tk.Text(
+        addturltesightingcreatedbyuuidtextbox = tk.Text(
             addturtlesightingframe,
             height=1
         )
         
-        addturlesightingcreatedbyuuidtextbox.grid()
+        addturltesightingcreatedbyuuidtextbox.grid()
         
         addturtlesightingbutton = tk.Button(
             addturtlesightingframe,
