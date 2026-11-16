@@ -15,3 +15,7 @@ class TurtleApi(ABC):
     @abstractmethod
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         pass
+        
+    @abstractmethod
+    def close(self) -> None:
+        pass

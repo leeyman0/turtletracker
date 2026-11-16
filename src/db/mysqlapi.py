@@ -1,8 +1,6 @@
-
-## Do something
-
 from db.api import TurtleApi
 from turtletypes.turtle import Turtle
+from turtletypes.sighting import Sighting
 from mysql.connector import connect
 
 conn_data = {
@@ -10,6 +8,7 @@ conn_data = {
     'port': 3360,
     'user': "aguill1",
     'password': "COSC*10f86",
+    'database': 'aguill1db',
     'collation': "utf8mb4_general_ci" # Had to add this to get it to run on my machine
 }
 
@@ -18,12 +17,15 @@ class MySqlApi(TurtleApi):
     def __init__(self):
         ## Connect the database to the user
         self.conn = connect(**conn_data)
+        
+    def close(self) -> None:
+        self.conn.close()
 
     def get_turtles(self):
         with self.conn.cursor() as cursor:
             sql = (
                 "SELECT TurtleID, TurtleName, Gender "
-                "FROM aguill1db.Turtles"
+                "FROM Turtles"
             )
             print(sql)
             cursor.execute(sql)
@@ -33,50 +35,55 @@ class MySqlApi(TurtleApi):
                 yield Turtle(*attrs)
 
     # i.e. INSERT INTO aguill1db.Turtles (Gender, TurtleName) VALUES ('M', 'Stanley');
-    def insert_turtle(self, turtle):
+    def insert_turtle(self, turtle) -> int:
         with self.conn.cursor() as cursor:
-            sql = (
-                "INSERT INTO TURTLES (Gender, TurtleName) VALUES ("
-                " %s, %s)".format(turle.gender, turtle.turtle_name)
+            sql = """
+                INSERT INTO TURTLES (Gender, TurtleName
+                ) VALUES (
+                    %s, %s
+                )
+            """
+            values = (
+                turtle.gender,
+                turlte.turtle_name
             )
-            cursor.execute(sql)
             
-    def insert_turtle_sighting(self, sighting):
+            cursor.execute(sql, values)
+            self.conn.commit()
+            
+            return cursor.lastrowid
+            
+    def insert_turtle_sighting(self, sighting : Sighting) -> int:
         with self.conn.cursor() as cursor:
-            sql = (
-                """
+            sql = """
                 INSERT INTO Sightings (
                     Timestamp,
                     Activity,
                     OnRoadFlag,
-                    Condition,
-                    NumSCutes,
+                    TurtleCondition,
+                    NumScutes,
                     Width,
                     Height,
                     CreatedByUUID,
                     DateTimeSubmitted
                 ) VALUES (
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s,
-                %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
                 )
-                """.format(sighting.timestamp,
-                    sighting.activity,
-                    sighting.onroadflag,
-                    sighting.condition,
-                    sighting.numscutes,
-                    sighting.width,
-                    sighting.height,
-                    sighting.createdbyuuid,
-                    sighting.datetimesubmitted)
-             )
-            cursor.execute(sql)
+            """
+            values = (
+                sighting.timestamp,
+                sighting.activity,
+                1 if sighting.onroadflag == "On Road" else 0,
+                sighting.turtlecondition,
+                -1 if sighting.numscutes == "" else int(sighting.numscutes),
+                -1 if sighting.width == "" else float(sighting.width),
+                -1 if sighting.height == "" else float(sighting.height),
+                None, # Deal with sighting.createdbyuuid later
+                sighting.datetimesubmitted
+            )
+            print(sql.format(values))
+             
+            cursor.execute(sql, values)
+            self.conn.commit()
             
-
-TurtleApi.register(MySqlApi)
+            return cursor.lastrowid
