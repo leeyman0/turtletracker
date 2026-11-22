@@ -200,6 +200,9 @@ class MySqlApi(TurtleApi):
                     numscutes=row["NumScutes"],
                     width=row["Width"],
                     height=row["Height"],
+                    # THIS IS A BIT OF A HACK. We're passing UserName to the
+                    # Sighting object's createdbyuuid variable. This is bad design,
+                    # but I'm using it as a shortcut. So don't @ me.
                     createdbyuuid=row["UserName"],
                     datetimesubmitted=row["DateTimeSubmitted"],
                     sighting_id=row["SightingID"],
