@@ -53,7 +53,6 @@ class MySqlApi(TurtleApi):
             
             return cursor.lastrowid
          
-    # NOTE: This isn't actually used anywhere in the GUI as it stands, but I'm leaving it here for testing if we need it.
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         with self.conn.cursor() as cursor:
             sql = """
@@ -88,7 +87,10 @@ class MySqlApi(TurtleApi):
             
             return cursor.lastrowid
             
-    def insert_turtle_sighting_with_picture(self, sighting : Sighting, photo_data) -> int:
+    def insert_turtle_sighting_with_picture(self, sighting : Sighting,
+        photo_data,
+        mimetype,
+        filename) -> int:
         try:
             with self.conn.cursor() as cursor:
                 sighting_sql = """
@@ -125,14 +127,18 @@ class MySqlApi(TurtleApi):
                 photo_sql = """
                     INSERT INTO Photos (
                         SightingID,
-                        Data
+                        Data,
+                        FileName,
+                        MIME
                     ) VALUES (
-                        %s, %s
+                        %s, %s, %s, %s
                     )
                 """
                 photo_values = (
                     sighting_id,
-                    photo_data
+                    photo_data,
+                    filename,
+                    mimetype
                 )
                 
                 cursor.execute(photo_sql, photo_values)
