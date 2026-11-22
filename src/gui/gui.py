@@ -24,6 +24,7 @@ class GUI:
         self.current_frame.pack(fill="both", expand=True)
         
     def show_login_screen(self):
+        # It's WidthxHeight
         self.root.geometry("640x480")
         loginframe = gui.login.LoginFrame(self.root, self.api, self.on_login)
         
@@ -41,7 +42,8 @@ class GUI:
         
         
     def show_main_app_tabs(self):
-        self.root.geometry("900x600")
+        # It's WidthxHeight
+        self.root.geometry("900x900")
         
         # The tabs list
         nb = ttk.Notebook(self.root)
@@ -61,7 +63,7 @@ class GUI:
         nb.add(queryframe, text="QUERY")
         
         # The Submit Sightings Form Frame
-        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api)
+        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api, self.user_id)
         nb.add(submitsightingframe, text="Add Turtle Sighting")
         
         # a listing of database turtles. It's pretty primitive so far...

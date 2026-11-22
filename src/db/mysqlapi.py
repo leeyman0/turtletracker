@@ -52,7 +52,8 @@ class MySqlApi(TurtleApi):
             self.conn.commit()
             
             return cursor.lastrowid
-            
+         
+    # NOTE: This isn't actually used anywhere in the GUI as it stands, but I'm leaving it here for testing if we need it.
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         with self.conn.cursor() as cursor:
             sql = """
@@ -78,7 +79,7 @@ class MySqlApi(TurtleApi):
                 -1 if sighting.numscutes == "" else int(sighting.numscutes),
                 -1 if sighting.width == "" else float(sighting.width),
                 -1 if sighting.height == "" else float(sighting.height),
-                None, # Deal with sighting.createdbyuuid later
+                sighting.createdbyuuid,
                 sighting.datetimesubmitted
             )
              
@@ -86,6 +87,62 @@ class MySqlApi(TurtleApi):
             self.conn.commit()
             
             return cursor.lastrowid
+            
+    def insert_turtle_sighting_with_picture(self, sighting : Sighting, photo_data) -> int:
+        try:
+            with self.conn.cursor() as cursor:
+                sighting_sql = """
+                    INSERT INTO Sightings (
+                        Timestamp,
+                        Activity,
+                        OnRoadFlag,
+                        TurtleCondition,
+                        NumScutes,
+                        Width,
+                        Height,
+                        CreatedByUUID,
+                        DateTimeSubmitted
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    )
+                """
+                sighting_values = (
+                    sighting.timestamp,
+                    sighting.activity,
+                    1 if sighting.onroadflag == "On Road" else 0,
+                    sighting.turtlecondition,
+                    -1 if sighting.numscutes == "" else int(sighting.numscutes),
+                    -1 if sighting.width == "" else float(sighting.width),
+                    -1 if sighting.height == "" else float(sighting.height),
+                    sighting.createdbyuuid,
+                    sighting.datetimesubmitted
+                )
+                 
+                cursor.execute(sighting_sql, sighting_values)
+                
+                sighting_id = cursor.lastrowid
+                
+                photo_sql = """
+                    INSERT INTO Photos (
+                        SightingID,
+                        Data
+                    ) VALUES (
+                        %s, %s
+                    )
+                """
+                photo_values = (
+                    sighting_id,
+                    photo_data
+                )
+                
+                cursor.execute(photo_sql, photo_values)
+                
+                self.conn.commit()
+                
+                return sighting_id
+        except Exception:
+            self.conn.rollback()
+            raise
             
     def authenticate_user(self, username : str) -> int:
         with self.conn.cursor() as cursor:
