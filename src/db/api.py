@@ -8,6 +8,10 @@ class TurtleApi(ABC):
     @abstractmethod
     def get_turtles(self):
         pass
+        
+    @abstractmethod
+    def get_turtles_for_sighting_association(self):
+        pass
 
     @abstractmethod
     def insert_turtle(self, turtle : Turtle) -> int:
@@ -30,7 +34,7 @@ class TurtleApi(ABC):
         pass
         
     @abstractmethod
-    def get_all_unassociated_sightings_with_username_as_uuid(self):
+    def get_all_unassociated_sightings_with_username(self):
         pass
 
     @abstractmethod

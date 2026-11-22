@@ -12,7 +12,8 @@ class Sighting:
         createdbyuuid,
         datetimesubmitted = datetime.now(),
         sighting_id = -1,
-        timestamp = datetime.now()):
+        timestamp = datetime.now(),
+        createdbyusername = None):
             
         self.sighting_id = sighting_id
         self.timestamp = timestamp
@@ -24,6 +25,7 @@ class Sighting:
         self.height = height
         self.createdbyuuid = createdbyuuid
         self.datetimesubmitted = datetimesubmitted
+        self.createdbyusername = createdbyusername
 
     def __str__(self):
         return f"""

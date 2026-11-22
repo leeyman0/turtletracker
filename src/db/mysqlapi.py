@@ -33,6 +33,24 @@ class MySqlApi(TurtleApi):
             results = cursor.fetchall()
             for attrs in results:
                 yield Turtle(*attrs)
+                
+    def get_turtles_for_sighting_association(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT TurtleID, TurtleName
+                FROM Turtles;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Turtle(
+                    id=row["TurtleID"],
+                    name=row["TurtleName"]
+                )
+                for row in results
+            ]
 
     # i.e. INSERT INTO aguill1db.Turtles (Gender, TurtleName) VALUES ('M', 'Stanley');
     def insert_turtle(self, turtle) -> int:
@@ -179,7 +197,7 @@ class MySqlApi(TurtleApi):
                 for row in results
             ]
             
-    def get_all_unassociated_sightings_with_username_as_uuid(self):
+    def get_all_unassociated_sightings_with_username(self):
         with self.conn.cursor(dictionary=True) as cursor:
             sql = """
                 SELECT *
@@ -200,10 +218,8 @@ class MySqlApi(TurtleApi):
                     numscutes=row["NumScutes"],
                     width=row["Width"],
                     height=row["Height"],
-                    # THIS IS A BIT OF A HACK. We're passing UserName to the
-                    # Sighting object's createdbyuuid variable. This is bad design,
-                    # but I'm using it as a shortcut. So don't @ me.
-                    createdbyuuid="Anonymous" if row["UserName"] is None else row["UserName"],
+                    createdbyusername=row["UserName"],
+                    createdbyuuid=row["CreatedByUUID"],
                     datetimesubmitted=row["DateTimeSubmitted"],
                     sighting_id=row["SightingID"],
                     timestamp=row["Timestamp"]

@@ -26,7 +26,7 @@ class GUI:
         
     def show_login_screen(self):
         # It's WidthxHeight
-        self.root.geometry("640x480")
+        self.root.geometry("240x100")
         loginframe = gui.login.LoginFrame(self.root, self.api, self.on_login)
         
         self.show_frame(loginframe)
@@ -44,11 +44,11 @@ class GUI:
         
     def show_main_app_tabs(self):
         # It's WidthxHeight
-        self.root.geometry("900x900")
+        self.root.geometry("1600x800")
         
         # The tabs list
         nb = ttk.Notebook(self.root)
-        nb.pack()
+        nb.pack(fill="both", expand=True)
 
         # The turtle viewing frame 
         viewframe = ttk.Frame(nb)
