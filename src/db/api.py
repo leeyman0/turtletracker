@@ -20,6 +20,18 @@ class TurtleApi(ABC):
     @abstractmethod
     def authenticate_user(self, username : str) -> int:
         pass
+        
+    @abstractmethod
+    def get_username_by_id(self, uuid : int) -> str:
+        pass
+        
+    @abstractmethod
+    def get_all_unassociated_sightings(self):
+        pass
+        
+    @abstractmethod
+    def get_all_unassociated_sightings_with_username_as_uuid(self):
+        pass
 
     @abstractmethod
     def close(self) -> None:

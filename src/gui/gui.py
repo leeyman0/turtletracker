@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 from turtletypes.sighting import Sighting
 import gui.add_sighting
 import gui.login
+import gui.sighting_review
 
 class GUI:
     def __init__(self, api : TurtleApi):
@@ -65,6 +66,10 @@ class GUI:
         # The Submit Sightings Form Frame
         submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api, self.user_id)
         nb.add(submitsightingframe, text="Add Turtle Sighting")
+        
+        # The Sighting Review Frame
+        associateunknownsightingsframe = gui.sighting_review.SightingReviewFrame(nb, self.api)
+        nb.add(associateunknownsightingsframe, text="Sightings Review")
         
         # a listing of database turtles. It's pretty primitive so far...
         self.turtlebox = tk.Listbox(viewframe);

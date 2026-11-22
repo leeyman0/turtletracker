@@ -41,7 +41,7 @@ class MySqlApi(TurtleApi):
                 INSERT INTO TURTLES (Gender, TurtleName
                 ) VALUES (
                     %s, %s
-                )
+                );
             """
             values = (
                 turtle.gender,
@@ -68,7 +68,7 @@ class MySqlApi(TurtleApi):
                     DateTimeSubmitted
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s
-                )
+                );
             """
             values = (
                 sighting.timestamp,
@@ -106,7 +106,7 @@ class MySqlApi(TurtleApi):
                         DateTimeSubmitted
                     ) VALUES (
                         %s, %s, %s, %s, %s, %s, %s, %s, %s
-                    )
+                    );
                 """
                 sighting_values = (
                     sighting.timestamp,
@@ -132,7 +132,7 @@ class MySqlApi(TurtleApi):
                         MIME
                     ) VALUES (
                         %s, %s, %s, %s
-                    )
+                    );
                 """
                 photo_values = (
                     sighting_id,
@@ -149,36 +149,96 @@ class MySqlApi(TurtleApi):
         except Exception:
             self.conn.rollback()
             raise
+    
+    # This isn't currently being used anywhere but I leave it here for testing.
+    def get_all_unassociated_sightings(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT *
+                FROM Sightings
+                WHERE TurtleId is NULL
+                ORDER BY DateTimeSubmitted;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Sighting(
+                    activity=row["Activity"],
+                    onroadflag=row["OnRoadFlag"],
+                    turtlecondition=row["TurtleCondition"],
+                    numscutes=row["NumScutes"],
+                    width=row["Width"],
+                    height=row["Height"],
+                    createdbyuuid=row["CreatedByUUID"],
+                    datetimesubmitted=row["DateTimeSubmitted"],
+                    sighting_id=row["SightingID"],
+                    timestamp=row["Timestamp"]
+                )
+                for row in results
+            ]
+            
+    def get_all_unassociated_sightings_with_username_as_uuid(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT *
+                FROM Sightings s
+                LEFT JOIN Users u on u.UserId = s.CreatedByUUID
+                WHERE TurtleId is NULL
+                ORDER BY DateTimeSubmitted;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Sighting(
+                    activity=row["Activity"],
+                    onroadflag=row["OnRoadFlag"],
+                    turtlecondition=row["TurtleCondition"],
+                    numscutes=row["NumScutes"],
+                    width=row["Width"],
+                    height=row["Height"],
+                    createdbyuuid=row["UserName"],
+                    datetimesubmitted=row["DateTimeSubmitted"],
+                    sighting_id=row["SightingID"],
+                    timestamp=row["Timestamp"]
+                )
+                for row in results
+            ]
             
     def authenticate_user(self, username : str) -> int:
-        with self.conn.cursor() as cursor:
+        with self.conn.cursor(dictionary=True) as cursor:
             sql = """
                 SELECT * FROM Users
                 WHERE UserName like %s
+                OR Email like %s;
             """
-            cursor.execute(sql, [username])
+            cursor.execute(sql, [username, username])
             results = cursor.fetchall()
             
             # We found one!
-            if results != []:
+            if len(results) == 1:
                 ## This is the UserID
-                return results[0][0]
-            
-            ## Couldn't find by username? Check email.
-            if results == []:
-                sql = """
-                    SELECT * FROM Users
-                    WHERE Email like %s
-                """
-                cursor.execute(sql, [username])
-                results = cursor.fetchall()
+                return results[0]["UserID"]
                 
-            # We found one!
-            if results != []:
-                ## This is the UserID
-                return results[0][0]
-                
-            ## Couldn't find by email either? Bad User
+            # We found now users or more than one. Either way, error condition
             return -1
             
-    # def get_user
+    def get_username_by_id(self, uuid : int) -> str:
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT UserName
+                FROM Users
+                WHERE UserID = %s
+            """
+            cursor.execute(sql, [uuid])
+            results = cursor.fetchall()
+            
+            # We found one!
+            if len(results) == 1:
+                return results[0]["UserName"]
+                
+            # We found now users or more than one. Either way, error condition
+            return "Anonymous"
