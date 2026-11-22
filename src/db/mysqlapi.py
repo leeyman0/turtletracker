@@ -184,7 +184,7 @@ class MySqlApi(TurtleApi):
             sql = """
                 SELECT *
                 FROM Sightings s
-                LEFT JOIN Users u on u.UserId = s.CreatedByUUID
+                LEFT JOIN Users u ON u.UserId = s.CreatedByUUID
                 WHERE TurtleId is NULL
                 ORDER BY DateTimeSubmitted;
             """
@@ -203,7 +203,7 @@ class MySqlApi(TurtleApi):
                     # THIS IS A BIT OF A HACK. We're passing UserName to the
                     # Sighting object's createdbyuuid variable. This is bad design,
                     # but I'm using it as a shortcut. So don't @ me.
-                    createdbyuuid=row["UserName"],
+                    createdbyuuid="Anonymous" if row["UserName"] is None else row["UserName"],
                     datetimesubmitted=row["DateTimeSubmitted"],
                     sighting_id=row["SightingID"],
                     timestamp=row["Timestamp"]
@@ -226,9 +226,12 @@ class MySqlApi(TurtleApi):
                 ## This is the UserID
                 return results[0]["UserID"]
                 
-            # We found now users or more than one. Either way, error condition
+            # We found no users or more than one. Either way, error condition
+            # (which you'll see below we're just accepting and calling an
+            # Anonymous user)
             return -1
             
+    # This isn't currently being used anywhere but I leave it here for testing.
     def get_username_by_id(self, uuid : int) -> str:
         with self.conn.cursor(dictionary=True) as cursor:
             sql = """
