@@ -38,7 +38,8 @@ class MySqlApi(TurtleApi):
         with self.conn.cursor(dictionary=True) as cursor:
             sql = """
                 SELECT TurtleID, TurtleName
-                FROM Turtles;
+                FROM Turtles
+                ORDER BY TurtleID;
             """
             cursor.execute(sql)
 
@@ -168,6 +169,40 @@ class MySqlApi(TurtleApi):
             self.conn.rollback()
             raise
     
+    def create_turtle_from_sighting(self, turtle: Turtle, sighting_id: int):
+        try:
+            with self.conn.cursor() as cursor:
+                # Create the new turtle
+                sql = """
+                    INSERT INTO Turtles (TurtleName, Gender)
+                    VALUES (%s, %s);
+                """
+                cursor.execute(sql, [turtle.turtle_name, turtle.gender])
+
+                # Retrieve the newly generated TurtleID
+                new_turtle_id = cursor.lastrowid
+
+                # Associate the sighting with the new turtle
+                sql = """
+                    UPDATE Sightings
+                    SET TurtleID = %s
+                    WHERE SightingID = %s;
+                """
+                cursor.execute(sql, [new_turtle_id, sighting_id])
+
+                if cursor.rowcount != 1:
+                    raise ValueError(
+                        f"Could not find sighting with ID {sighting_id}."
+                    )
+
+                self.conn.commit()
+
+                return new_turtle_id
+
+        except Exception:
+            self.conn.rollback()
+            raise
+    
     # This isn't currently being used anywhere but I leave it here for testing.
     def get_all_unassociated_sightings(self):
         with self.conn.cursor(dictionary=True) as cursor:
@@ -227,6 +262,17 @@ class MySqlApi(TurtleApi):
                 for row in results
             ]
             
+    def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
+        with self.conn.cursor() as cursor:
+            sql = """
+                UPDATE Sightings
+                SET TurtleID = %s
+                WHERE SightingID = %s;
+            """
+
+            cursor.execute(sql, [turtle_id, sighting_id])
+            self.conn.commit()
+            
     def authenticate_user(self, username : str) -> int:
         with self.conn.cursor(dictionary=True) as cursor:
             sql = """
@@ -264,3 +310,14 @@ class MySqlApi(TurtleApi):
                 
             # We found now users or more than one. Either way, error condition
             return "Anonymous"
+            
+    def get_sighting_photos(self, sighting_id: int):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT Data, Filename, MIME
+                FROM Photos
+                WHERE SightingID = %s;
+            """
+
+            cursor.execute(sql, (sighting_id,))
+            return cursor.fetchall()

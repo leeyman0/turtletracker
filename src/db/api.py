@@ -21,6 +21,13 @@ class TurtleApi(ABC):
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         pass
         
+    def insert_turtle_sighting_with_picture(self, sighting : Sighting, photo_data, mimetype, filename) -> int:
+        pass
+        
+    @abstractmethod
+    def create_turtle_from_sighting(self, turtle: Turtle, sighting_id: int):
+        pass
+        
     @abstractmethod
     def authenticate_user(self, username : str) -> int:
         pass
@@ -35,6 +42,14 @@ class TurtleApi(ABC):
         
     @abstractmethod
     def get_all_unassociated_sightings_with_username(self):
+        pass
+        
+    @abstractmethod
+    def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
+        pass
+        
+    @abstractmethod
+    def get_sighting_photos(self, sighting_id: int):
         pass
 
     @abstractmethod
