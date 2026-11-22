@@ -86,3 +86,36 @@ class MySqlApi(TurtleApi):
             self.conn.commit()
             
             return cursor.lastrowid
+            
+    def authenticate_user(self, username : str) -> int:
+        with self.conn.cursor() as cursor:
+            sql = """
+                SELECT * FROM Users
+                WHERE UserName like %s
+            """
+            cursor.execute(sql, [username])
+            results = cursor.fetchall()
+            
+            # We found one!
+            if results != []:
+                ## This is the UserID
+                return results[0][0]
+            
+            ## Couldn't find by username? Check email.
+            if results == []:
+                sql = """
+                    SELECT * FROM Users
+                    WHERE Email like %s
+                """
+                cursor.execute(sql, [username])
+                results = cursor.fetchall()
+                
+            # We found one!
+            if results != []:
+                ## This is the UserID
+                return results[0][0]
+                
+            ## Couldn't find by email either? Bad User
+            return -1
+            
+    # def get_user

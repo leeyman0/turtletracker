@@ -1,8 +1,9 @@
 import tkinter as tk
 from db.api import TurtleApi
-from tkinter import ttk
+from tkinter import ttk, messagebox
 from turtletypes.sighting import Sighting
 import gui.add_sighting
+import gui.login
 
 class GUI:
     def __init__(self, api : TurtleApi):
@@ -10,16 +11,38 @@ class GUI:
 
         self.root = tk.Tk(baseName="Turtle Tracker")
         self.root.title("Turtle Tracker")
-        # self.root.geometry("640x480")
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.current_frame = None;
+
+        self.show_login_screen()
         
-        self.show_main_app_tabs()
+    def show_frame(self, frame):
+        if self.current_frame is not None:
+            self.current_fram.destroy()
+            
+        self.current_frame = frame
+        self.current_frame.pack(fill="both", expand=True)
         
-    #def show_login_screen(self):
-    #    login_fram = LoginFrame
+    def show_login_screen(self):
+        self.root.geometry("640x480")
+        loginframe = gui.login.LoginFrame(self.root, self.api, self.on_login)
+        
+        self.show_frame(loginframe)
+        
+    def on_login(self, user_id):
+        self.user_id = user_id
+        
+        if user_id > 0:
+            self.current_frame.destroy()
+            self.show_main_app_tabs()
+        else:
+            messagebox.showerror("Login Failed", "Login Failed")
+            
+        
         
     def show_main_app_tabs(self):
+        self.root.geometry("900x600")
+        
         # The tabs list
         nb = ttk.Notebook(self.root)
         nb.pack()
