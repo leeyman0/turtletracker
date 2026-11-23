@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 from db.api import TurtleApi
 from turtletypes.turtle import Turtle
 from gui.associate_new_turtle_with_sighting_popup import AssosciateNewTurtleWithSightingPopup
+from gui.display_photos_associated_with_sighting import DisplayPhotosAssociatedWithSighting
 
 class SightingReviewFrame(ttk.Frame):
     def __init__(self, parent, api : TurtleApi):
@@ -94,12 +95,21 @@ class SightingReviewFrame(ttk.Frame):
             font=("Arial", 14, "bold")
         )
         self.details_title.pack(anchor="w", pady=(0, 10))
+        
+        ttk.Button(
+            self.details_frame,
+            text="Refresh Sightings List",
+            command=self.refresh_sightings
+        ).pack()
 
         self.details_placeholder = ttk.Label(
             self.details_frame,
             text="Select a sighting from the list to view its details."
         )
         self.details_placeholder.pack(anchor="w")
+        
+        # This is where we'll display the picture
+        self.photodisplay = DisplayPhotosAssociatedWithSighting(self.details_frame, self.api)
         
         # This is the turtle dropdown here
         self.turtle_label = ttk.Label(
@@ -131,6 +141,17 @@ class SightingReviewFrame(ttk.Frame):
             command=self.create_new_turtle
         )
         self.create_turtle_button.pack(anchor="w", pady=10)
+        
+    def refresh_sightings(self):
+        # Remove existing Treeview entries
+        for item in self.sightings_tree.get_children():
+            self.sightings_tree.delete(item)
+
+        # Clear the in-memory objects
+        self.sightings_by_id.clear()
+
+        # Reload from the database
+        self.load_sightings()
         
     def load_sightings(self):
         sightings = self.api.get_all_unassociated_sightings_with_username()
@@ -181,6 +202,8 @@ class SightingReviewFrame(ttk.Frame):
             Submitted By: {selected_sighting.createdbyusername}
             """
         )
+        
+        self.photodisplay.update_image(selected_sighting_id)
         
     def associate_sighting(self):
         selection = self.sightings_tree.selection()

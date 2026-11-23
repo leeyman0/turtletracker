@@ -14,6 +14,7 @@ class AddSightingFrame(ttk.Frame):
         
         self.api = api
         self.userid = userid
+        self.parent = parent
         
         tk.Label(self,
             text = "What was the turtle doing?"
