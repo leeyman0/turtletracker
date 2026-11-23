@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from db.api import TurtleApi
 from turtletypes.turtle import Turtle
+from gui.associate_new_turtle_with_sighting_popup import AssosciateNewTurtleWithSightingPopup
 
 class SightingReviewFrame(ttk.Frame):
     def __init__(self, parent, api : TurtleApi):
@@ -239,125 +240,9 @@ class SightingReviewFrame(ttk.Frame):
             return
 
         sighting_id = int(selection[0])
-
-        # Create a new window
-        window = tk.Toplevel(self)
-        window.title("Create New Turtle")
-        window.geometry("300x180")
-        window.transient(self.winfo_toplevel())
-        window.grab_set()
-
-        # Turtle name
-        ttk.Label(window, text="Turtle Name:").pack(
-            anchor="w", padx=10, pady=(10, 0)
-        )
-
-        name_entry = ttk.Entry(window)
-        name_entry.pack(fill="x", padx=10)
-
-        # Gender
-        ttk.Label(window, text="Gender (M/F/?):").pack(
-            anchor="w", padx=10, pady=(10, 0)
-        )
-
-        gender_entry = ttk.Entry(window)
-        gender_entry.insert(0, "?")
-        gender_entry.pack(fill="x", padx=10)
-
-        def submit():
-            turtle_name = name_entry.get().strip()
-            gender = gender_entry.get().strip()
-
-            if not turtle_name:
-                messagebox.showwarning(
-                    "Missing Name",
-                    "Please enter a turtle name.",
-                    parent=window
-                )
-                return
-
-            if len(turtle_name) > 128:
-                messagebox.showwarning(
-                    "Invalid Name",
-                    "Turtle names cannot exceed 128 characters.",
-                    parent=window
-                )
-                return
-
-            if len(gender) != 1:
-                messagebox.showwarning(
-                    "Invalid Gender",
-                    "Gender must be a single character.",
-                    parent=window
-                )
-                return
-                
-            if gender.lower() != 'm' and gender.lower() != 'f' and gender != '?':
-                messagebox.showwarning(
-                    "Invalid Gender",
-                    "Gender must be M/F/?",
-                    parent=window
-                )
-                return
-
-            new_turtle = Turtle(
-                id=None,
-                name=turtle_name,
-                gender=gender
-            )
-
-            try:
-                new_turtle_id = self.api.create_turtle_from_sighting(
-                    new_turtle,
-                    sighting_id
-                )
-
-                messagebox.showinfo(
-                    "Success!",
-                    f"{turtle_name} created and associated with "
-                    f"Sighting #{sighting_id}.",
-                    parent=window
-                )
-
-                # Update our in-memory turtle collection
-                new_turtle.turtle_id = new_turtle_id
-                self.all_turtles.append(new_turtle)
-
-                # Update that dictionary we made for the dropdown
-                display_name = f"{turtle_name} (ID: {new_turtle_id})"
-                self.turtles_by_display[display_name] = new_turtle_id
-
-                # Update the dropdown
-                self.turtle_selection["values"] = list(self.turtles_by_display.keys())
-
-                # Remove the sighting we just associated from our big list
-                self.sightings_tree.delete(str(sighting_id))
-                del self.sightings_by_id[sighting_id]
-
-                # Reset the details pane
-                self.details_title.config(text="Select Sighting Details")
-                self.details_placeholder.config(
-                    text="Select a sighting from the list to view its details."
-                )
-
-                # Reset the dropdown
-                self.turtle_selection.set("")
-
-                # And kill this popup
-                window.destroy()
-
-            except Exception as e:
-                messagebox.showerror(
-                    "Database Error",
-                    f"Could not create turtle: {e}",
-                    parent=window
-                )
-
-        ttk.Button(
-            window,
-            text="Create & Associate",
-            command=submit
-        ).pack(pady=15)
-
-        name_entry.focus_set()
         
+        create_new_turtle_popup = AssosciateNewTurtleWithSightingPopup(
+            self,
+            self.api,
+            sighting_id,
+        )
