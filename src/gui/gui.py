@@ -3,6 +3,7 @@ from db.api import TurtleApi
 from tkinter import ttk
 from turtletypes.sighting import Sighting
 import gui.add_sighting
+import gui.sightingsTAB
 
 class GUI:
     def __init__(self, api : TurtleApi):
@@ -11,6 +12,7 @@ class GUI:
         self.root = tk.Tk(baseName="Turtle Tracker")
         self.root.title("Turtle Tracker")
         # self.root.geometry("640x480")
+        self.root.config(bg="black")
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.current_frame = None;
         
@@ -24,15 +26,15 @@ class GUI:
         nb = ttk.Notebook(self.root)
         nb.pack()
 
+        # The sightings frame
+        sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
+        nb.add(sightingsframe, text="SIGHTINGS")
+
         # The turtle viewing frame 
         viewframe = ttk.Frame(nb)
         viewframe.grid()
         nb.add(viewframe, text="VIEW")
 
-        # The sightings frame
-        sightingsframe = ttk.Frame(nb)
-        nb.add(sightingsframe, text="SIGHTINGS")
-        
         # The query frame
         queryframe = ttk.Frame(nb)
         nb.add(queryframe, text="QUERY")

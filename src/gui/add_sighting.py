@@ -7,10 +7,12 @@ from turtletypes.sighting import Sighting
 
 class AddSightingFrame(ttk.Frame):
     def __init__(self, parent, api : TurtleApi):
-        super().__init__(parent)
-        
+        style = ttk.Style()
+        style.configure("Sighting.TFrame", background="darkgreen")
+
+        super().__init__(parent, style="Sighting.TFrame")
+
         self.api = api
-        
         tk.Label(self,
             text = "What was the turtle doing?"
         ).grid()
