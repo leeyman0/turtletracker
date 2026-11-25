@@ -11,7 +11,7 @@ class GUI:
 
         self.root = tk.Tk(baseName="Turtle Tracker")
         self.root.title("Turtle Tracker")
-        # self.root.geometry("640x480")
+        #self.root.geometry("1640x480")
         self.root.config(bg="black")
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.current_frame = None;
@@ -26,22 +26,31 @@ class GUI:
         nb = ttk.Notebook(self.root)
         nb.pack()
 
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#B4C3AE"), ("!selected", "#FFF9EF")],
+            foreground=[("selected", "#253B32"), ("!selected", "#253B32")],
+        )
+
+        # The Submit Sightings Form Frame
+        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api)
+        nb.add(submitsightingframe, text="ADD TURTLE SIGHTING")
+
         # The sightings frame
         sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
-        nb.add(sightingsframe, text="SIGHTINGS")
+        nb.add(sightingsframe, text="TURTLE GALLERY")
 
         # The turtle viewing frame 
-        viewframe = ttk.Frame(nb)
+        viewframe = tk.Frame(nb)
         viewframe.grid()
         nb.add(viewframe, text="VIEW")
 
         # The query frame
         queryframe = ttk.Frame(nb)
         nb.add(queryframe, text="QUERY")
-        
-        # The Submit Sightings Form Frame
-        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api)
-        nb.add(submitsightingframe, text="Add Turtle Sighting")
         
         # a listing of database turtles. It's pretty primitive so far...
         self.turtlebox = tk.Listbox(viewframe);
