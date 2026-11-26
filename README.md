@@ -7,7 +7,7 @@ pip install --user mysql-connector-python tkcalendar pillow
 
 ## What are we installing with PIP?
 
-* MySQL Connector, for obvious reasons.
+* MySQL Connector, to connect with mysql.
 * tkcalendar, for the tkinter GUI date input.
 * Pillow, to display jpeg images in tkinter.
 
@@ -25,8 +25,3 @@ python src/main.py
 - Python
 - TCL/TK and utilities (esp. `wish`)
 - For development with VPN: MySQL Workbench version 8
-
-
-# To-Do List
-- [ ] Implement turtle identity adding and 
-- [x] Connect to external Database
