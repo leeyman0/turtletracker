@@ -50,15 +50,28 @@ class GUI:
         nb = ttk.Notebook(self.root)
         nb.pack(fill="both", expand=True)
 
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#B4C3AE"), ("!selected", "#FFF9EF")],
+            foreground=[("selected", "#253B32"), ("!selected", "#253B32")],
+        )
+
+        # The Submit Sightings Form Frame
+        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api)
+        nb.add(submitsightingframe, text="ADD TURTLE SIGHTING")
+
+        # The sightings frame
+        sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
+        nb.add(sightingsframe, text="TURTLE GALLERY")
+
         # The turtle viewing frame 
-        viewframe = ttk.Frame(nb)
+        viewframe = tk.Frame(nb)
         viewframe.grid()
         nb.add(viewframe, text="VIEW")
 
-        # The sightings frame
-        sightingsframe = ttk.Frame(nb)
-        nb.add(sightingsframe, text="SIGHTINGS")
-        
         # The query frame
         queryframe = ttk.Frame(nb)
         nb.add(queryframe, text="QUERY")
