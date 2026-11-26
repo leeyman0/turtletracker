@@ -1,19 +1,24 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
 from tkcalendar import Calendar
 from datetime import datetime
 from db.api import TurtleApi
 from turtletypes.sighting import Sighting
+import os
+import mimetypes
+import traceback
 
 class AddSightingFrame(ttk.Frame):
-    def __init__(self, parent, api : TurtleApi):
-        style = ttk.Style()
-        style.configure("Sighting.TFrame", background="#8CDE8C")
-
-        super().__init__(parent, style="Sighting.TFrame")
-
+    def __init__(self, parent, api : TurtleApi, userid : int):
+        super().__init__(parent)
+        
         self.api = api
-        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C", text = "What was the turtle doing?").grid(sticky="w")
+        self.userid = userid
+        self.parent = parent
+        
+        tk.Label(self,
+            text = "What was the turtle doing?"
+        ).grid()
         
         # Dropdown options  
         activitiesdropdownvalues = ["Choose One", "Walking", "Sleeping", "Eating"]  
@@ -93,13 +98,24 @@ class AddSightingFrame(ttk.Frame):
 
 
         
-        tk.Label(self,fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" ,
-            text = "What is your name?"
-        ).grid(sticky="w")
-        
-        self.createdbyuuidtextbox = tk.Entry(self,  bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1")
-        
-        self.createdbyuuidtextbox.grid(sticky="w")
+        tk.Label(self, text="Upload a photo:").grid()
+
+        self.photo_path = tk.StringVar()
+
+        self.photo_entry = ttk.Entry(
+            self,
+            textvariable=self.photo_path,
+            state="readonly",
+            width=40
+        )
+        self.photo_entry.grid()
+
+        self.photo_button = ttk.Button(
+            self,
+            text="Browse...",
+            command=self.select_photo
+        )
+        self.photo_button.grid()
         
         button = tk.Button(
             self,
@@ -116,6 +132,14 @@ class AddSightingFrame(ttk.Frame):
         button.grid(sticky="w")
         
     def add_turtle_sighting_button_clicked(self):
+        if self.selectedactivitiesopt.get() == "Choose One":
+            messagebox.showinfo("Incomplete!", "Please indicate the turtle's activity.")
+            return
+            
+        if self.selectedonroadopt.get() == "Choose One":
+            messagebox.showinfo("Incomplete!", "Please indicate the turtle's activity.")
+            return
+        
         newsighting = Sighting(
             activity=self.selectedactivitiesopt.get(),
             onroadflag=self.selectedonroadopt.get(),
@@ -124,18 +148,36 @@ class AddSightingFrame(ttk.Frame):
             numscutes=self.numscutestextbox.get(),
             width=self.widthtextbox.get(),
             height=self.heighttextbox.get(),
-            createdbyuuid=self.createdbyuuidtextbox.get(),
+            createdbyuuid=self.userid,
             timestamp=self.scalendar.selection_get()
         )
         
-        # messagebox.showinfo("Sighting Info", newsighting)
-        
-        self.api.insert_turtle_sighting(sighting=newsighting)
-        
-        
-        
-        #try:
-        #    self.api.insert_turtle_sighting(sighting=newsighting)
-        #    messagebox.showinfo("Success!")
-        #except Exception as err:
-        #    messagebox.showinfo("Fail!", str(type(err).__name__) + "\n" + str(err))
+        try:
+            if self.photo_path.get():
+                with open(self.photo_path.get(), "rb") as image_file:
+                    image_data = image_file.read()
+                    self.api.insert_turtle_sighting_with_picture(
+                        photo_data=image_data,
+                        sighting=newsighting,
+                        mimetype=self.photo_mime,
+                        filename=self.photo_filename
+                    )
+            else: # No photo provided
+                self.api.insert_turtle_sighting(sighting=newsighting)
+            messagebox.showinfo("Success!", "Sighting had been submitted! Thank you!")
+        except Exception as err:
+            messagebox.showinfo("Fail!", traceback.format_exc())
+            
+    def select_photo(self):
+        filepath = filedialog.askopenfilename(
+            title="Select a Turtle Photo",
+            filetypes=[
+                ("Image Files", "*.png *.jpg *.jpeg *.gif"),
+                ("All Files", "*.*")
+            ]
+        )
+
+        if filepath:
+            self.photo_path.set(filepath)
+            self.photo_filename = os.path.basename(filepath)
+            self.photo_mime = mimetypes.guess_type(filepath)[0]

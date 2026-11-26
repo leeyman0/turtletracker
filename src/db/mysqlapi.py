@@ -33,6 +33,25 @@ class MySqlApi(TurtleApi):
             results = cursor.fetchall()
             for attrs in results:
                 yield Turtle(*attrs)
+                
+    def get_turtles_for_sighting_association(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT TurtleID, TurtleName
+                FROM Turtles
+                ORDER BY TurtleID;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Turtle(
+                    id=row["TurtleID"],
+                    name=row["TurtleName"]
+                )
+                for row in results
+            ]
 
     # i.e. INSERT INTO aguill1db.Turtles (Gender, TurtleName) VALUES ('M', 'Stanley');
     def insert_turtle(self, turtle) -> int:
@@ -41,7 +60,7 @@ class MySqlApi(TurtleApi):
                 INSERT INTO TURTLES (Gender, TurtleName
                 ) VALUES (
                     %s, %s
-                )
+                );
             """
             values = (
                 turtle.gender,
@@ -52,7 +71,7 @@ class MySqlApi(TurtleApi):
             self.conn.commit()
             
             return cursor.lastrowid
-            
+         
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         with self.conn.cursor() as cursor:
             sql = """
@@ -68,7 +87,7 @@ class MySqlApi(TurtleApi):
                     DateTimeSubmitted
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s
-                )
+                );
             """
             values = (
                 sighting.timestamp,
@@ -78,7 +97,7 @@ class MySqlApi(TurtleApi):
                 -1 if sighting.numscutes == "" else int(sighting.numscutes),
                 -1 if sighting.width == "" else float(sighting.width),
                 -1 if sighting.height == "" else float(sighting.height),
-                None, # Deal with sighting.createdbyuuid later
+                sighting.createdbyuuid,
                 sighting.datetimesubmitted
             )
              
@@ -86,3 +105,219 @@ class MySqlApi(TurtleApi):
             self.conn.commit()
             
             return cursor.lastrowid
+            
+    def insert_turtle_sighting_with_picture(self, sighting : Sighting,
+        photo_data,
+        mimetype,
+        filename) -> int:
+        try:
+            with self.conn.cursor() as cursor:
+                sighting_sql = """
+                    INSERT INTO Sightings (
+                        Timestamp,
+                        Activity,
+                        OnRoadFlag,
+                        TurtleCondition,
+                        NumScutes,
+                        Width,
+                        Height,
+                        CreatedByUUID,
+                        DateTimeSubmitted
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    );
+                """
+                sighting_values = (
+                    sighting.timestamp,
+                    sighting.activity,
+                    1 if sighting.onroadflag == "On Road" else 0,
+                    sighting.turtlecondition,
+                    -1 if sighting.numscutes == "" else int(sighting.numscutes),
+                    -1 if sighting.width == "" else float(sighting.width),
+                    -1 if sighting.height == "" else float(sighting.height),
+                    sighting.createdbyuuid,
+                    sighting.datetimesubmitted
+                )
+                 
+                cursor.execute(sighting_sql, sighting_values)
+                
+                sighting_id = cursor.lastrowid
+                
+                photo_sql = """
+                    INSERT INTO Photos (
+                        SightingID,
+                        Data,
+                        FileName,
+                        MIME
+                    ) VALUES (
+                        %s, %s, %s, %s
+                    );
+                """
+                photo_values = (
+                    sighting_id,
+                    photo_data,
+                    filename,
+                    mimetype
+                )
+                
+                cursor.execute(photo_sql, photo_values)
+                
+                self.conn.commit()
+                
+                return sighting_id
+        except Exception:
+            self.conn.rollback()
+            raise
+    
+    def create_turtle_from_sighting(self, turtle: Turtle, sighting_id: int):
+        try:
+            with self.conn.cursor() as cursor:
+                # Create the new turtle
+                sql = """
+                    INSERT INTO Turtles (TurtleName, Gender)
+                    VALUES (%s, %s);
+                """
+                cursor.execute(sql, [turtle.turtle_name, turtle.gender])
+
+                # Retrieve the newly generated TurtleID
+                new_turtle_id = cursor.lastrowid
+
+                # Associate the sighting with the new turtle
+                sql = """
+                    UPDATE Sightings
+                    SET TurtleID = %s
+                    WHERE SightingID = %s;
+                """
+                cursor.execute(sql, [new_turtle_id, sighting_id])
+
+                if cursor.rowcount != 1:
+                    raise ValueError(
+                        f"Could not find sighting with ID {sighting_id}."
+                    )
+
+                self.conn.commit()
+
+                return new_turtle_id
+
+        except Exception:
+            self.conn.rollback()
+            raise
+    
+    # This isn't currently being used anywhere but I leave it here for testing.
+    def get_all_unassociated_sightings(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT *
+                FROM Sightings
+                WHERE TurtleId is NULL
+                ORDER BY DateTimeSubmitted;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Sighting(
+                    activity=row["Activity"],
+                    onroadflag=row["OnRoadFlag"],
+                    turtlecondition=row["TurtleCondition"],
+                    numscutes=row["NumScutes"],
+                    width=row["Width"],
+                    height=row["Height"],
+                    createdbyuuid=row["CreatedByUUID"],
+                    datetimesubmitted=row["DateTimeSubmitted"],
+                    sighting_id=row["SightingID"],
+                    timestamp=row["Timestamp"]
+                )
+                for row in results
+            ]
+            
+    def get_all_unassociated_sightings_with_username(self):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT *
+                FROM Sightings s
+                LEFT JOIN Users u ON u.UserId = s.CreatedByUUID
+                WHERE TurtleId is NULL
+                ORDER BY DateTimeSubmitted;
+            """
+            cursor.execute(sql)
+
+            results = cursor.fetchall()
+            
+            return [
+                Sighting(
+                    activity=row["Activity"],
+                    onroadflag=row["OnRoadFlag"],
+                    turtlecondition=row["TurtleCondition"],
+                    numscutes=row["NumScutes"],
+                    width=row["Width"],
+                    height=row["Height"],
+                    createdbyusername=row["UserName"],
+                    createdbyuuid=row["CreatedByUUID"],
+                    datetimesubmitted=row["DateTimeSubmitted"],
+                    sighting_id=row["SightingID"],
+                    timestamp=row["Timestamp"]
+                )
+                for row in results
+            ]
+            
+    def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
+        with self.conn.cursor() as cursor:
+            sql = """
+                UPDATE Sightings
+                SET TurtleID = %s
+                WHERE SightingID = %s;
+            """
+
+            cursor.execute(sql, [turtle_id, sighting_id])
+            self.conn.commit()
+            
+    def authenticate_user(self, username : str) -> int:
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT * FROM Users
+                WHERE UserName like %s
+                OR Email like %s;
+            """
+            cursor.execute(sql, [username, username])
+            results = cursor.fetchall()
+            
+            # We found one!
+            if len(results) == 1:
+                ## This is the UserID
+                return results[0]["UserID"]
+                
+            # We found no users or more than one. Either way, error condition
+            # (which you'll see below we're just accepting and calling an
+            # Anonymous user)
+            return -1
+            
+    # This isn't currently being used anywhere but I leave it here for testing.
+    def get_username_by_id(self, uuid : int) -> str:
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT UserName
+                FROM Users
+                WHERE UserID = %s
+            """
+            cursor.execute(sql, [uuid])
+            results = cursor.fetchall()
+            
+            # We found one!
+            if len(results) == 1:
+                return results[0]["UserName"]
+                
+            # We found now users or more than one. Either way, error condition
+            return "Anonymous"
+            
+    def get_sighting_photos(self, sighting_id: int):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT Data, Filename, MIME
+                FROM Photos
+                WHERE SightingID = %s;
+            """
+
+            cursor.execute(sql, (sighting_id,))
+            return cursor.fetchall()
