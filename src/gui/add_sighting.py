@@ -33,11 +33,11 @@ class AddSightingFrame(ttk.Frame):
             values=activitiesdropdownvalues,
             state="readonly"
         )
-        activitydropdown.grid()
+        activitydropdown.grid(sticky="w")
         
-        tk.Label(self,
+        tk.Label(self,fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" ,
             text = "What day did you sight the turtle?"
-        ).grid()
+        ).grid(sticky="w")
         
         self.scalendar = Calendar(
             self,
@@ -47,11 +47,11 @@ class AddSightingFrame(ttk.Frame):
             day = datetime.now().day
         )
         
-        self.scalendar.grid(pady = 20)
-        
-        tk.Label(self,
-            text = "Whas the turtle on or off the road?"
-        ).grid()
+        self.scalendar.grid(sticky="w")
+
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
+            text = "Was the turtle on or off the road?"
+        ).grid(sticky="w")
         
         # Dropdown options  
         onroaddropdownvalues = ["Choose One", "On Road", "Off Road"]  
@@ -67,42 +67,36 @@ class AddSightingFrame(ttk.Frame):
             state="readonly"
         )
         
-        onroaddropdown.grid()
+        onroaddropdown.grid(sticky="w")
         
-        tk.Label(self,
-            text = "Please describe the condition of the turtle?"
-        ).grid()
-        
-        self.turtleconditiontextbox = tk.Text(
-            self,
-            height=4
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",  text = "Please describe the condition of the turtle?") .grid(sticky="w")
+
+        self.turtleconditiontextbox = tk.Text(self, height=4, bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1", highlightcolor= "#315C48", pady=6, padx=4
         )
-        
-        self.turtleconditiontextbox.grid()
-        
-        tk.Label(self,
+        self.turtleconditiontextbox.grid(sticky="w")
+
+
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
             text = "Number of scutes?"
-        ).grid()
+        ).grid(sticky="w")
         
-        self.numscutestextbox = ttk.Entry(self)
+        self.numscutestextbox = tk.Entry(self, bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1")
         
-        self.numscutestextbox.grid()
+        self.numscutestextbox.grid(sticky="w")
         
-        tk.Label(self,
+        tk.Label(self,fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" ,
             text = "Turtle height?"
-        ).grid()
+        ).grid(sticky="w")
         
-        self.heighttextbox = ttk.Entry(self)
+        self.heighttextbox = tk.Entry(self,  bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1")
         
-        self.heighttextbox.grid()
+        self.heighttextbox.grid(sticky="w")
         
-        tk.Label(self,
-            text = "Turtle width?"
-        ).grid()
+        tk.Label(self, 
+        ).grid(sticky="w")
         
-        self.widthtextbox = ttk.Entry(self)
-        
-        self.widthtextbox.grid()
+
+
         
         tk.Label(self, text="Upload a photo:").grid()
 
@@ -126,7 +120,7 @@ class AddSightingFrame(ttk.Frame):
         button = tk.Button(
             self,
             text="Submit Sighting",
-            bg="lightblue",
+            bg= "#8CDE8C",
             fg="black",
             font=("Arial", 12),
             padx=15,
@@ -135,7 +129,7 @@ class AddSightingFrame(ttk.Frame):
             command=self.add_turtle_sighting_button_clicked
         )
         
-        button.grid()
+        button.grid(sticky="w")
         
     def add_turtle_sighting_button_clicked(self):
         if self.selectedactivitiesopt.get() == "Choose One":

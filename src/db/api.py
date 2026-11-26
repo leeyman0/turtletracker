@@ -1,4 +1,7 @@
 from abc import ABC, abstractmethod
+
+from collections.abc import Iterator
+
 from turtletypes.turtle import Turtle
 from turtletypes.sighting import Sighting
 from turtletypes.user import User
@@ -6,7 +9,7 @@ from turtletypes.user import User
 class TurtleApi(ABC):
 
     @abstractmethod
-    def get_turtles(self):
+    def get_turtles(self) -> Iterator[Turtle]:
         pass
         
     @abstractmethod
@@ -21,7 +24,7 @@ class TurtleApi(ABC):
     def insert_turtle_sighting(self, sighting : Sighting) -> int:
         pass
         
-    def insert_turtle_sighting_with_picture(self, sighting : Sighting, photo_data, mimetype, filename) -> int:
+    def insert_turtle_sighting_with_picture(self, sighting : Sighting, photo_data, mimetype, filename) -> int | None:
         pass
         
     @abstractmethod
