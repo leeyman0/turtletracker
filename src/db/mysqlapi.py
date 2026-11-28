@@ -64,7 +64,7 @@ class MySqlApi(TurtleApi):
             """
             values = (
                 turtle.gender,
-                turlte.turtle_name
+                turtle.turtle_name
             )
             
             cursor.execute(sql, values)
@@ -72,44 +72,73 @@ class MySqlApi(TurtleApi):
             
             return cursor.lastrowid
          
-    def insert_turtle_sighting(self, sighting : Sighting) -> int:
-        with self.conn.cursor() as cursor:
-            sql = """
-                INSERT INTO Sightings (
-                    Timestamp,
-                    Activity,
-                    OnRoadFlag,
-                    TurtleCondition,
-                    NumScutes,
-                    Width,
-                    Height,
-                    CreatedByUUID,
-                    DateTimeSubmitted
-                ) VALUES (
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s
-                );
-            """
-            values = (
-                sighting.timestamp,
-                sighting.activity,
-                1 if sighting.onroadflag == "On Road" else 0,
-                sighting.turtlecondition,
-                -1 if sighting.numscutes == "" else int(sighting.numscutes),
-                -1 if sighting.width == "" else float(sighting.width),
-                -1 if sighting.height == "" else float(sighting.height),
-                sighting.createdbyuuid,
-                sighting.datetimesubmitted
-            )
-             
-            cursor.execute(sql, values)
-            self.conn.commit()
-            
-            return cursor.lastrowid
+    
+    def insert_turtle_sighting(
+        self,
+        sighting: Sighting,
+        latitude,
+        longitude
+    ) -> int:
+        try:
+            with self.conn.cursor() as cursor:
+                sql = """
+                    INSERT INTO Sightings (
+                        Timestamp,
+                        Activity,
+                        OnRoadFlag,
+                        TurtleCondition,
+                        NumScutes,
+                        Width,
+                        Height,
+                        CreatedByUUID,
+                        DateTimeSubmitted
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    );
+                """
+
+                values = (
+                    sighting.timestamp,
+                    sighting.activity,
+                    1 if sighting.onroadflag == "On Road" else 0,
+                    sighting.turtlecondition,
+                    -1 if sighting.numscutes == "" else int(sighting.numscutes),
+                    -1 if sighting.width == "" else float(sighting.width),
+                    -1 if sighting.height == "" else float(sighting.height),
+                    sighting.createdbyuuid,
+                    sighting.datetimesubmitted
+                )
+
+                cursor.execute(sql, values)
+                sighting_id = cursor.lastrowid
+
+                location_sql = """
+                    INSERT INTO PointLocations (
+                        LongitudeLatitude,
+                        SightingID
+                    ) VALUES (POINT(%s, %s), %s);
+                """
+
+                cursor.execute(location_sql, (
+                    longitude,
+                    latitude,
+                    sighting_id
+                ))
+
+                self.conn.commit()
+                return sighting_id
+
+        except Exception:
+            self.conn.rollback()
+            raise
+
             
     def insert_turtle_sighting_with_picture(self, sighting : Sighting,
         photo_data,
         mimetype,
-        filename) -> int:
+        filename,
+        latitude,
+        longitude) -> int:
         try:
             with self.conn.cursor() as cursor:
                 sighting_sql = """
@@ -142,6 +171,19 @@ class MySqlApi(TurtleApi):
                 cursor.execute(sighting_sql, sighting_values)
                 
                 sighting_id = cursor.lastrowid
+
+                location_sql = """
+                    INSERT INTO PointLocations (
+                        LongitudeLatitude,
+                        SightingID )
+                        VALUES (POINT(%s, %s), %s);
+                """
+
+                cursor.execute(location_sql, (
+                    longitude,
+                    latitude,
+                    sighting_id
+                ) )
                 
                 photo_sql = """
                     INSERT INTO Photos (
