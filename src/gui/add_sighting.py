@@ -4,6 +4,7 @@ from tkcalendar import Calendar
 from datetime import datetime
 from db.api import TurtleApi
 from turtletypes.sighting import Sighting
+import tkintermapview
 import os
 import mimetypes
 import traceback
@@ -15,6 +16,14 @@ class AddSightingFrame(ttk.Frame):
         self.api = api
         self.userid = userid
         self.parent = parent
+
+        self.latitude = None
+        self.longitude = None
+        self.location_marker = None
+
+        self.location_label = tk.StringVar(
+            value="No location chosen"
+        )
         
         tk.Label(self,
             text = "What was the turtle doing?"
@@ -33,11 +42,11 @@ class AddSightingFrame(ttk.Frame):
             values=activitiesdropdownvalues,
             state="readonly"
         )
-        activitydropdown.grid(sticky="w")
+        activitydropdown.grid()
         
-        tk.Label(self,fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" ,
+        tk.Label(self,
             text = "What day did you sight the turtle?"
-        ).grid(sticky="w")
+        ).grid()
         
         self.scalendar = Calendar(
             self,
@@ -47,11 +56,11 @@ class AddSightingFrame(ttk.Frame):
             day = datetime.now().day
         )
         
-        self.scalendar.grid(sticky="w")
-
-        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
-            text = "Was the turtle on or off the road?"
-        ).grid(sticky="w")
+        self.scalendar.grid(pady = 20)
+        
+        tk.Label(self,
+            text = "Whas the turtle on or off the road?"
+        ).grid()
         
         # Dropdown options  
         onroaddropdownvalues = ["Choose One", "On Road", "Off Road"]  
@@ -67,36 +76,55 @@ class AddSightingFrame(ttk.Frame):
             state="readonly"
         )
         
-        onroaddropdown.grid(sticky="w")
+        onroaddropdown.grid()
         
-        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",  text = "Please describe the condition of the turtle?") .grid(sticky="w")
-
-        self.turtleconditiontextbox = tk.Text(self, height=4, bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1", highlightcolor= "#315C48", pady=6, padx=4
+        tk.Label(self,
+            text = "Please describe the condition of the turtle?"
+        ).grid()
+        
+        self.turtleconditiontextbox = tk.Text(
+            self,
+            height=4
         )
-        self.turtleconditiontextbox.grid(sticky="w")
-
-
-        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
+        
+        self.turtleconditiontextbox.grid()
+        
+        tk.Label(self,
             text = "Number of scutes?"
-        ).grid(sticky="w")
+        ).grid()
         
-        self.numscutestextbox = tk.Entry(self, bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1")
+        self.numscutestextbox = ttk.Entry(self)
         
-        self.numscutestextbox.grid(sticky="w")
+        self.numscutestextbox.grid()
         
-        tk.Label(self,fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" ,
+        tk.Label(self,
             text = "Turtle height?"
-        ).grid(sticky="w")
+        ).grid()
         
-        self.heighttextbox = tk.Entry(self,  bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1")
+        self.heighttextbox = ttk.Entry(self)
         
-        self.heighttextbox.grid(sticky="w")
+        self.heighttextbox.grid()
         
-        tk.Label(self, 
-        ).grid(sticky="w")
+        tk.Label(self,
+            text = "Turtle width?"
+        ).grid()
         
+        self.widthtextbox = ttk.Entry(self)
+        
+        self.widthtextbox.grid()
 
+        tk.Label(self, text="Select where you found the turtle:").grid()
 
+        self.location_display = ttk.Label(self, 
+            textvariable=self.location_label)
+
+        self.location_display.grid()
+
+        self.map_button = ttk.Button(self,
+            text="Select location on the Map",
+            command=self.open_location_map)
+
+        self.map_button.grid()
         
         tk.Label(self, text="Upload a photo:").grid()
 
@@ -120,7 +148,7 @@ class AddSightingFrame(ttk.Frame):
         button = tk.Button(
             self,
             text="Submit Sighting",
-            bg= "#8CDE8C",
+            bg="lightblue",
             fg="black",
             font=("Arial", 12),
             padx=15,
@@ -129,7 +157,7 @@ class AddSightingFrame(ttk.Frame):
             command=self.add_turtle_sighting_button_clicked
         )
         
-        button.grid(sticky="w")
+        button.grid()
         
     def add_turtle_sighting_button_clicked(self):
         if self.selectedactivitiesopt.get() == "Choose One":
@@ -153,6 +181,11 @@ class AddSightingFrame(ttk.Frame):
         )
         
         try:
+
+            if self.latitude is None or self.longitude is None:
+                messagebox.showinfo("Missing location, select a sighting location on the map.")
+                return
+
             if self.photo_path.get():
                 with open(self.photo_path.get(), "rb") as image_file:
                     image_data = image_file.read()
@@ -160,10 +193,14 @@ class AddSightingFrame(ttk.Frame):
                         photo_data=image_data,
                         sighting=newsighting,
                         mimetype=self.photo_mime,
-                        filename=self.photo_filename
+                        filename=self.photo_filename,
+                        latitude=self.latitude,
+                        longitude=self.longitude
                     )
             else: # No photo provided
-                self.api.insert_turtle_sighting(sighting=newsighting)
+                self.api.insert_turtle_sighting(sighting=newsighting,
+                    latitude=self.latitude,
+                    longitude=self.longitude)
             messagebox.showinfo("Success!", "Sighting had been submitted! Thank you!")
         except Exception as err:
             messagebox.showinfo("Fail!", traceback.format_exc())
@@ -176,6 +213,48 @@ class AddSightingFrame(ttk.Frame):
                 ("All Files", "*.*")
             ]
         )
+
+    def open_location_map(self):
+        map_window = tk.Toplevel(self)
+        map_window.title("Select Sighting Location")
+        map_window.geometry("750x400")
+
+        map_widget = tkintermapview.TkinterMapView(
+            map_window,
+            width=900,
+            height=550,
+            corner_radius=0
+        )
+
+        map_widget.pack(fill="both", expand=True)
+
+        #Make the map centered around S/SE Pennsylvania
+        map_widget.set_position(40.0, -76.5)
+        map_widget.set_zoom(9)
+
+        tk.Label(map_window, text="Click map to select location").pack(pady=5)
+
+        def select_location(coordinates):
+            latitude, longitude = coordinates
+
+            self.latitude = latitude
+            self.longitude = longitude
+            self.location_label.set(
+                f"Latitude: {latitude:6f}, "
+                f"Longitude: {longitude:.6f} "
+            )
+
+            if self.location_marker:
+                self.location_marker.delete()
+
+            self.location_marker = map_widget.set_marker(
+                latitude, longitude, text="Turtle Sighting"
+            )
+
+        map_widget.add_left_click_map_command(
+        select_location
+    )
+
 
         if filepath:
             self.photo_path.set(filepath)
