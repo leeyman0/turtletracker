@@ -16,9 +16,9 @@ class AddSightingFrame(ttk.Frame):
         self.userid = userid
         self.parent = parent
         
-        tk.Label(self,
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
             text = "What was the turtle doing?"
-        ).grid()
+        ).grid(sticky = "w")
         
         # Dropdown options  
         activitiesdropdownvalues = ["Choose One", "Walking", "Sleeping", "Eating"]  
@@ -98,12 +98,12 @@ class AddSightingFrame(ttk.Frame):
 
 
         
-        tk.Label(self, text="Upload a photo:").grid()
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" , text="Upload a photo:").grid(sticky="w")
 
         self.photo_path = tk.StringVar()
 
         self.photo_entry = ttk.Entry(
-            self,
+            self,  bg="#FFF9EF", relief = "flat", highlightthickness=2, highlightbackground="#A6B5A1",
             textvariable=self.photo_path,
             state="readonly",
             width=40
