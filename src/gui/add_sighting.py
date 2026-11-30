@@ -252,11 +252,7 @@ class AddSightingFrame(ttk.Frame):
             )
 
         map_widget.add_left_click_map_command(
-        select_location
-    )
+        select_location)
 
 
-        if filepath:
-            self.photo_path.set(filepath)
-            self.photo_filename = os.path.basename(filepath)
-            self.photo_mime = mimetypes.guess_type(filepath)[0]
+    
