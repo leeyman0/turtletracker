@@ -42,5 +42,5 @@ class DisplayPhotosAssociatedWithSighting(ttk.Frame):
 
         except Exception as e:
             self.photo_label.config(
-                text=f"Could not display photograph: {e}"
+                text = f"Could not display photograph: {e}"
             )

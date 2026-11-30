@@ -4,6 +4,7 @@ from db.api import TurtleApi
 from turtletypes.turtle import Turtle
 from gui.associate_new_turtle_with_sighting_popup import AssosciateNewTurtleWithSightingPopup
 from gui.display_photos_associated_with_sighting import DisplayPhotosAssociatedWithSighting
+from gui.display_most_recent_photo_associated_with_turtle import DisplayMostRecentPhotoAssociatedWithTurtle
 
 class SightingReviewFrame(ttk.Frame):
     def __init__(self, parent, api : TurtleApi):
@@ -108,7 +109,7 @@ class SightingReviewFrame(ttk.Frame):
         )
         self.details_placeholder.pack(anchor="w")
         
-        # This is where we'll display the picture
+        # This is where we'll display the picture associated with the sighting
         self.photodisplay = DisplayPhotosAssociatedWithSighting(self.details_frame, self.api)
         
         # This is the turtle dropdown here
@@ -122,6 +123,11 @@ class SightingReviewFrame(ttk.Frame):
             self.details_frame,
             state="readonly"
         )
+        self.turtle_selection.bind(
+            "<<ComboboxSelected>>",
+            self.on_turtle_selected
+        )
+            
         self.turtle_selection.pack(anchor="w", fill="x")
 
         self.turtle_selection["values"] = list(self.turtles_by_display.keys())
@@ -141,6 +147,9 @@ class SightingReviewFrame(ttk.Frame):
             command=self.create_new_turtle
         )
         self.create_turtle_button.pack(anchor="w", pady=10)
+        
+        # This is where we'll display the picture of an existing, selected turtle
+        self.existingturtlephotodisplay = DisplayMostRecentPhotoAssociatedWithTurtle(self.details_frame, self.api)
         
     def refresh_sightings(self):
         # Remove existing Treeview entries
@@ -204,6 +213,16 @@ class SightingReviewFrame(ttk.Frame):
         )
         
         self.photodisplay.update_image(selected_sighting_id)
+        
+    def on_turtle_selected(self, event):
+        selected_turtle_string = self.turtle_selection.get()
+        
+        if not selected_turtle_string:
+            return
+        
+        turtle_id = self.turtles_by_display[selected_turtle_string]
+        
+        self.existingturtlephotodisplay.update_image(turtle_id)
         
     def associate_sighting(self):
         selection = self.sightings_tree.selection()

@@ -28,7 +28,7 @@ class TurtleApi(ABC):
         pass
         
     @abstractmethod
-    def create_turtle_from_sighting(self, turtle: Turtle, sighting_id: int):
+    def create_turtle_from_sighting(self, turtle : Turtle, sighting_id: int):
         pass
         
     @abstractmethod
@@ -48,11 +48,15 @@ class TurtleApi(ABC):
         pass
         
     @abstractmethod
-    def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
+    def associate_sighting_with_turtle(self, sighting_id : int, turtle_id: int):
         pass
         
     @abstractmethod
-    def get_sighting_photos(self, sighting_id: int):
+    def get_sighting_photos(self, sighting_id : int):
+        pass
+        
+    @abstractmethod
+    def get_turtle_photo(self, turtle_id : int):
         pass
 
     @abstractmethod
