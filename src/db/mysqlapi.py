@@ -274,19 +274,27 @@ class MySqlApi(TurtleApi):
                 for row in results
             ]
             
+    
     def get_all_unassociated_sightings_with_username(self):
         with self.conn.cursor(dictionary=True) as cursor:
             sql = """
-                SELECT *
+                SELECT
+                    s.*,
+                    u.UserName,
+                    ST_Y(p.LongitudeLatitude) AS Latitude,
+                    ST_X(p.LongitudeLatitude) AS Longitude
                 FROM Sightings s
-                LEFT JOIN Users u ON u.UserId = s.CreatedByUUID
-                WHERE TurtleId is NULL
-                ORDER BY DateTimeSubmitted;
+                LEFT JOIN Users u
+                    ON u.UserId = s.CreatedByUUID
+                LEFT JOIN PointLocations p
+                    ON p.SightingID = s.SightingID
+                WHERE s.TurtleId IS NULL
+                ORDER BY s.DateTimeSubmitted;
             """
-            cursor.execute(sql)
 
+            cursor.execute(sql)
             results = cursor.fetchall()
-            
+
             return [
                 Sighting(
                     activity=row["Activity"],
@@ -299,11 +307,13 @@ class MySqlApi(TurtleApi):
                     createdbyuuid=row["CreatedByUUID"],
                     datetimesubmitted=row["DateTimeSubmitted"],
                     sighting_id=row["SightingID"],
-                    timestamp=row["Timestamp"]
+                    timestamp=row["Timestamp"],
+                    latitude=row["Latitude"],
+                    longitude=row["Longitude"]
                 )
                 for row in results
             ]
-            
+
     def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
         with self.conn.cursor() as cursor:
             sql = """
