@@ -60,19 +60,6 @@ class GUI:
             background=[("selected", "#B4C3AE"), ("!selected", "#FFF9EF")],
             foreground=[("selected", "#253B32"), ("!selected", "#253B32")],
         )
-
-        # The sightings frame
-        sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
-        nb.add(sightingsframe, text="TURTLE GALLERY")
-
-        # The turtle viewing frame 
-        viewframe = tk.Frame(nb)
-        viewframe.grid()
-        nb.add(viewframe, text="VIEW")
-
-        # The query frame
-        queryframe = ttk.Frame(nb)
-        nb.add(queryframe, text="QUERY")
         
         # The Submit Sightings Form Frame
         submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api, self.user_id)
@@ -82,16 +69,9 @@ class GUI:
         associateunknownsightingsframe = gui.sighting_review.SightingReviewFrame(nb, self.api)
         nb.add(associateunknownsightingsframe, text="Sightings Review")
         
-        # a listing of database turtles. It's pretty primitive so far...
-        self.turtlebox = tk.Listbox(viewframe);
-        self.turtlebox.grid(column=0, row=1)
-
-        # populate the turtlebox with turtles
-        for turtle in self.api.get_turtles():
-            self.add_turtle_to_view(turtle) 
-
-    def add_turtle_to_view(self, turtle):
-        self.turtlebox.insert("end", turtle)
+        # The sightings frame
+        sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
+        nb.add(sightingsframe, text="Turtle Gallery")
 
     def run(self):
         self.root.mainloop()

@@ -172,7 +172,7 @@ class AddSightingFrame(ttk.Frame):
         button = tk.Button(
             self,
             text="Submit Sighting",
-            bg="lightblue",
+            bg="green",
             fg="black",
             font=("Arial", 12),
             padx=15,
