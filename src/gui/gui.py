@@ -61,10 +61,6 @@ class GUI:
             foreground=[("selected", "#253B32"), ("!selected", "#253B32")],
         )
 
-        # The Submit Sightings Form Frame
-        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api, self.user_id)
-        nb.add(submitsightingframe, text="ADD TURTLE SIGHTING")
-
         # The sightings frame
         sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
         nb.add(sightingsframe, text="TURTLE GALLERY")
