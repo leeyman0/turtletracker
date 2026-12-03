@@ -107,6 +107,12 @@ class SightingReviewFrame(ttk.Frame):
             text="Select a sighting from the list to view its details."
         )
         self.details_placeholder.pack(anchor="w")
+
+        self.coordinates_label = ttk.Label(
+            self.details_frame,
+            text="Location: Not available"
+)
+        self.coordinates_label.pack(anchor="w", pady=5)
         
         # This is where we'll display the picture
         self.photodisplay = DisplayPhotosAssociatedWithSighting(self.details_frame, self.api)
@@ -178,6 +184,7 @@ class SightingReviewFrame(ttk.Frame):
                 )
             )
             
+    
     def on_sighting_selected(self, event):
         selection = self.sightings_tree.selection()
 
@@ -185,11 +192,10 @@ class SightingReviewFrame(ttk.Frame):
             return
 
         selected_item = selection[0]
-
         selected_sighting_id = int(selected_item)
-        
+
         selected_sighting = self.sightings_by_id[selected_sighting_id]
-        
+
         self.details_title.config(
             text=f"Turtle Sighting #{selected_sighting.sighting_id} by {selected_sighting.createdbyusername}"
         )
@@ -202,8 +208,22 @@ class SightingReviewFrame(ttk.Frame):
             Submitted By: {selected_sighting.createdbyusername}
             """
         )
-        
+
+        # Display the sighting coordinates
+        if selected_sighting.latitude is not None and selected_sighting.longitude is not None:
+            self.coordinates_label.config(
+                text=(
+                    f"Latitude: {selected_sighting.latitude:.6f}\n"
+                    f"Longitude: {selected_sighting.longitude:.6f}"
+                )
+            )
+        else:
+            self.coordinates_label.config(
+                text="Location: Not available"
+            )
+
         self.photodisplay.update_image(selected_sighting_id)
+
         
     def associate_sighting(self):
         selection = self.sightings_tree.selection()

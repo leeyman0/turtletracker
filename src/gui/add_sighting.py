@@ -205,6 +205,7 @@ class AddSightingFrame(ttk.Frame):
         except Exception as err:
             messagebox.showinfo("Fail!", traceback.format_exc())
             
+    
     def select_photo(self):
         filepath = filedialog.askopenfilename(
             title="Select a Turtle Photo",
@@ -213,6 +214,12 @@ class AddSightingFrame(ttk.Frame):
                 ("All Files", "*.*")
             ]
         )
+
+        if filepath:
+            self.photo_path.set(filepath)
+            self.photo_filename = os.path.basename(filepath)
+            self.photo_mime = mimetypes.guess_type(filepath)[0]
+
 
     def open_location_map(self):
         map_window = tk.Toplevel(self)
