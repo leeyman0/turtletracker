@@ -19,7 +19,6 @@ class AddSightingFrame(ttk.Frame):
 
         self.latitude = None
         self.longitude = None
-        self.location_marker = None
 
         self.location_label = tk.StringVar(
             value="No location chosen"
@@ -207,7 +206,7 @@ class AddSightingFrame(ttk.Frame):
         try:
 
             if self.latitude is None or self.longitude is None:
-                messagebox.showinfo("Missing location, select a sighting location on the map.")
+                messagebox.showinfo("Missing location", "Select a sighting location on the map.")
                 return
 
             if self.photo_path.get():
@@ -226,6 +225,9 @@ class AddSightingFrame(ttk.Frame):
                     latitude=self.latitude,
                     longitude=self.longitude)
             messagebox.showinfo("Success!", "Sighting had been submitted! Thank you!")
+            self.latitude = None
+            self.longitude = None
+            self.location_label.set("No location chosen")
         except Exception as err:
             messagebox.showinfo("Fail!", traceback.format_exc())
             
@@ -259,13 +261,26 @@ class AddSightingFrame(ttk.Frame):
 
         map_widget.pack(fill="both", expand=True)
 
-        #Make the map centered around S/SE Pennsylvania
+        # Make the map centered around S/SE Pennsylvania
         map_widget.set_position(40.0, -76.5)
         map_widget.set_zoom(9)
 
         tk.Label(map_window, text="Click map to select location").pack(pady=5)
+        
+        # Marker belongs to this particular map window
+        location_marker = None
+        
+        # If a location was previously selected, display it
+        if self.latitude is not None and self.longitude is not None:
+            location_marker = map_widget.set_marker(
+                self.latitude,
+                self.longitude,
+                text="Turtle Sighting"
+            )
 
         def select_location(coordinates):
+            nonlocal location_marker
+            
             latitude, longitude = coordinates
 
             self.latitude = latitude
@@ -275,10 +290,10 @@ class AddSightingFrame(ttk.Frame):
                 f"Longitude: {longitude:.6f} "
             )
 
-            if self.location_marker:
-                self.location_marker.delete()
+            if location_marker is not None:
+                location_marker.delete()
 
-            self.location_marker = map_widget.set_marker(
+            location_marker = map_widget.set_marker(
                 latitude, longitude, text="Turtle Sighting"
             )
 
