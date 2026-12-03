@@ -5,6 +5,7 @@ from turtletypes.sighting import Sighting
 import gui.add_sighting
 import gui.login
 import gui.sighting_review
+import gui.sightingsTAB
 
 class GUI:
     def __init__(self, api : TurtleApi):
@@ -18,8 +19,8 @@ class GUI:
         self.show_login_screen()
         
     def show_frame(self, frame):
-        if self.current_frame is not None:
-            self.current_fram.destroy()
+        if self.current_frame != None:
+            self.current_frame.destroy()
             
         self.current_frame = frame
         self.current_frame.pack(fill="both", expand=True)
@@ -35,7 +36,8 @@ class GUI:
         self.user_id = user_id
         
         if user_id > 0:
-            self.current_frame.destroy()
+            if self.current_frame != None:
+                self.current_frame.destroy()
             self.show_main_app_tabs()
         else:
             messagebox.showerror("Login Failed", "Login Failed")
@@ -58,10 +60,6 @@ class GUI:
             background=[("selected", "#B4C3AE"), ("!selected", "#FFF9EF")],
             foreground=[("selected", "#253B32"), ("!selected", "#253B32")],
         )
-
-        # The Submit Sightings Form Frame
-        submitsightingframe = gui.add_sighting.AddSightingFrame(nb, self.api)
-        nb.add(submitsightingframe, text="ADD TURTLE SIGHTING")
 
         # The sightings frame
         sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
