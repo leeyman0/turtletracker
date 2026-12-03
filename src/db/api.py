@@ -58,6 +58,14 @@ class TurtleApi(ABC):
     @abstractmethod
     def get_turtle_photo(self, turtle_id : int):
         pass
+        
+    @abstractmethod
+    def get_turtle_sightings(self, turtle_id: int):
+        pass
+
+    @abstractmethod
+    def get_turtle_photos(self, turtle_id: int):
+        pass
 
     @abstractmethod
     def close(self) -> None:

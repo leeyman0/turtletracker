@@ -410,3 +410,46 @@ class MySqlApi(TurtleApi):
         
             cursor.execute(sql, [turtle_id])
             return cursor.fetchone()
+            
+    def get_turtle_sightings(self, turtle_id: int):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT
+                    s.SightingID,
+                    s.Timestamp,
+                    s.Activity,
+                    s.OnRoadFlag,
+                    s.TurtleCondition,
+                    s.NumScutes,
+                    s.Width,
+                    s.Height,
+                    ST_Y(pl.LongitudeLatitude) AS Latitude,
+                    ST_X(pl.LongitudeLatitude) AS Longitude
+                FROM Sightings AS s
+                LEFT JOIN PointLocations AS pl
+                    ON pl.SightingID = s.SightingID
+                WHERE s.TurtleID = %s
+                ORDER BY s.Timestamp DESC, s.SightingID DESC;
+            """
+            cursor.execute(sql, (turtle_id,))
+            return cursor.fetchall()
+
+    def get_turtle_photos(self, turtle_id: int):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT
+                    p.PhotoID,
+                    p.Data,
+                    p.FileName,
+                    p.MIME,
+                    s.SightingID,
+                    s.Timestamp
+                FROM Photos AS p
+                INNER JOIN Sightings AS s
+                    ON s.SightingID = p.SightingID
+                WHERE s.TurtleID = %s
+                    AND p.Data IS NOT NULL
+                ORDER BY s.Timestamp DESC, p.PhotoID DESC;
+            """
+            cursor.execute(sql, (turtle_id,))
+            return cursor.fetchall()

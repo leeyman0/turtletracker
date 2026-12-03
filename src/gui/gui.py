@@ -6,6 +6,7 @@ import gui.add_sighting
 import gui.login
 import gui.sighting_review
 import gui.sightingsTAB
+import gui.view_turtle
 
 class GUI:
     def __init__(self, api : TurtleApi):
@@ -72,6 +73,10 @@ class GUI:
         # The sightings frame
         sightingsframe = gui.sightingsTAB.sightingTAB(nb, self.api)
         nb.add(sightingsframe, text="Turtle Gallery")
+        
+        # The Turtle Info Frame
+        turtleinfoframe= gui.view_turtle.ViewTurtleFrame(nb, self.api)
+        nb.add(turtleinfoframe, text="View Turtle Info")
 
     def run(self):
         self.root.mainloop()
