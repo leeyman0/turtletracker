@@ -42,11 +42,11 @@ class AddSightingFrame(ttk.Frame):
             values=activitiesdropdownvalues,
             state="readonly"
         )
-        activitydropdown.grid()
+        activitydropdown.grid(sticky="w")
         
         tk.Label(self,
             text = "What day did you sight the turtle?"
-        ).grid()
+        ).grid(sticky="w")
         
         self.scalendar = Calendar(
             self,
@@ -56,11 +56,11 @@ class AddSightingFrame(ttk.Frame):
             day = datetime.now().day
         )
         
-        self.scalendar.grid(pady = 20)
+        self.scalendar.grid(pady = 20, sticky="w")
         
         tk.Label(self,
             text = "Whas the turtle on or off the road?"
-        ).grid()
+        ).grid(sticky="w")
         
         # Dropdown options  
         onroaddropdownvalues = ["Choose One", "On Road", "Off Road"]  
@@ -76,26 +76,26 @@ class AddSightingFrame(ttk.Frame):
             state="readonly"
         )
         
-        onroaddropdown.grid()
+        onroaddropdown.grid(sticky="w")
         
         tk.Label(self,
             text = "Please describe the condition of the turtle?"
-        ).grid()
+        ).grid(sticky="w")
         
         self.turtleconditiontextbox = tk.Text(
             self,
             height=4
         )
         
-        self.turtleconditiontextbox.grid()
+        self.turtleconditiontextbox.grid(sticky="w")
         
         tk.Label(self,
             text = "Number of scutes?"
-        ).grid()
+        ).grid(sticky="w")
         
         self.numscutestextbox = ttk.Entry(self)
         
-        self.numscutestextbox.grid()
+        self.numscutestextbox.grid(sticky="w")
         
         tk.Label(
             self,
@@ -103,7 +103,7 @@ class AddSightingFrame(ttk.Frame):
             font=("Segoe UI", 13, "bold"),
             bg = "#8CDE8C",
             text = "Turtle height?"
-        ).grid()
+        ).grid(sticky="w")
         
         self.heighttextbox = tk.Entry(
             self,
@@ -113,7 +113,7 @@ class AddSightingFrame(ttk.Frame):
             highlightbackground="#A6B5A1"
         )
         
-        self.heighttextbox.grid()
+        self.heighttextbox.grid(sticky="w")
         
         tk.Label(
             self,
@@ -133,18 +133,18 @@ class AddSightingFrame(ttk.Frame):
 
         self.widthtextbox.grid(sticky="w")
 
-        tk.Label(self, text="Select where you found the turtle:").grid()
+        tk.Label(self, text="Select where you found the turtle:").grid(sticky="w")
 
         self.location_display = ttk.Label(self, 
             textvariable=self.location_label)
 
-        self.location_display.grid()
+        self.location_display.grid(sticky="w")
 
         self.map_button = ttk.Button(self,
             text="Select location on the Map",
             command=self.open_location_map)
 
-        self.map_button.grid()
+        self.map_button.grid(sticky="w")
 
         
         tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" , text="Upload a photo:").grid(sticky="w")
@@ -160,14 +160,14 @@ class AddSightingFrame(ttk.Frame):
             textvariable=self.photo_path,
             state="readonly",
             width=40
-        ).grid()
+        ).grid(sticky="w")
 
         self.photo_button = ttk.Button(
             self,
             text="Browse...",
             command=self.select_photo
         )
-        self.photo_button.grid()
+        self.photo_button.grid(sticky="w")
         
         button = tk.Button(
             self,
@@ -181,7 +181,7 @@ class AddSightingFrame(ttk.Frame):
             command=self.add_turtle_sighting_button_clicked
         )
         
-        button.grid()
+        button.grid(sticky="w")
         
     def add_turtle_sighting_button_clicked(self):
         if self.selectedactivitiesopt.get() == "Choose One":
