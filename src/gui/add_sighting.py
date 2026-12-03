@@ -25,9 +25,9 @@ class AddSightingFrame(ttk.Frame):
             value="No location chosen"
         )
         
-        tk.Label(self,
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C",
             text = "What was the turtle doing?"
-        ).grid()
+        ).grid(sticky = "w")
         
         # Dropdown options  
         activitiesdropdownvalues = ["Choose One", "Walking", "Sleeping", "Eating"]  
@@ -97,21 +97,41 @@ class AddSightingFrame(ttk.Frame):
         
         self.numscutestextbox.grid()
         
-        tk.Label(self,
+        tk.Label(
+            self,
+            fg="#275C0A",
+            font=("Segoe UI", 13, "bold"),
+            bg = "#8CDE8C",
             text = "Turtle height?"
         ).grid()
         
-        self.heighttextbox = ttk.Entry(self)
+        self.heighttextbox = tk.Entry(
+            self,
+            bg="#FFF9EF",
+            relief = "flat",
+            highlightthickness=2,
+            highlightbackground="#A6B5A1"
+        )
         
         self.heighttextbox.grid()
         
-        tk.Label(self,
+        tk.Label(
+            self,
+            fg="#275C0A",
+            font=("Segoe UI", 13, "bold"),
+            bg = "#8CDE8C",
             text = "Turtle width?"
-        ).grid()
+        ).grid(sticky="w")
         
-        self.widthtextbox = ttk.Entry(self)
-        
-        self.widthtextbox.grid()
+        self.widthtextbox = tk.Entry(
+            self,
+            bg="#FFF9EF",
+            relief = "flat",
+            highlightthickness=2,
+            highlightbackground="#A6B5A1"
+        )
+
+        self.widthtextbox.grid(sticky="w")
 
         tk.Label(self, text="Select where you found the turtle:").grid()
 
@@ -125,18 +145,22 @@ class AddSightingFrame(ttk.Frame):
             command=self.open_location_map)
 
         self.map_button.grid()
+
         
-        tk.Label(self, text="Upload a photo:").grid()
+        tk.Label(self, fg="#275C0A", font=("Segoe UI", 13, "bold"), bg = "#8CDE8C" , text="Upload a photo:").grid(sticky="w")
 
         self.photo_path = tk.StringVar()
 
-        self.photo_entry = ttk.Entry(
+        self.photo_entry = tk.Entry(
             self,
+            bg="#FFF9EF",
+            relief = "flat",
+            highlightthickness=2,
+            highlightbackground="#A6B5A1",
             textvariable=self.photo_path,
             state="readonly",
             width=40
-        )
-        self.photo_entry.grid()
+        ).grid()
 
         self.photo_button = ttk.Button(
             self,

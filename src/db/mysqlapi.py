@@ -133,7 +133,9 @@ class MySqlApi(TurtleApi):
             raise
 
             
-    def insert_turtle_sighting_with_picture(self, sighting : Sighting,
+    def insert_turtle_sighting_with_picture(
+        self,
+        sighting : Sighting,
         photo_data,
         mimetype,
         filename,
@@ -236,6 +238,14 @@ class MySqlApi(TurtleApi):
                     raise ValueError(
                         f"Could not find sighting with ID {sighting_id}."
                     )
+                    
+                # Associate with the turtle any pictures associated with the sighting.
+                sql = """
+                    UPDATE Photos
+                    Set TID = %s
+                    WHERE SightingID = %s;
+                """
+                cursor.execute(sql, [new_turtle_id, sighting_id])
 
                 self.conn.commit()
 
@@ -315,15 +325,28 @@ class MySqlApi(TurtleApi):
             ]
 
     def associate_sighting_with_turtle(self, sighting_id: int, turtle_id: int):
-        with self.conn.cursor() as cursor:
-            sql = """
-                UPDATE Sightings
-                SET TurtleID = %s
-                WHERE SightingID = %s;
-            """
-
-            cursor.execute(sql, [turtle_id, sighting_id])
-            self.conn.commit()
+        try:
+            with self.conn.cursor() as cursor:
+                sql = """
+                    UPDATE Sightings
+                    SET TurtleID = %s
+                    WHERE SightingID = %s;
+                """
+                cursor.execute(sql, [turtle_id, sighting_id])
+                
+                # Associate with the turtle any pictures associated with the sighting.
+                sql = """
+                    UPDATE Photos
+                    Set TID = %s
+                    WHERE SightingID = %s
+                """
+                cursor.execute(sql, [turtle_id, sighting_id])
+                
+                self.conn.commit()
+            
+        except Exception:
+            self.conn.rollback()
+            raise
             
     def authenticate_user(self, username : str) -> int:
         with self.conn.cursor(dictionary=True) as cursor:
@@ -373,3 +396,17 @@ class MySqlApi(TurtleApi):
 
             cursor.execute(sql, (sighting_id,))
             return cursor.fetchall()
+            
+    def get_turtle_photo(self, turtle_id : int):
+        with self.conn.cursor(dictionary=True) as cursor:
+            sql = """
+                SELECT Data, FileName, MIME
+                FROM Photos
+                WHERE TID = %s
+                    AND Data IS NOT NULL
+                ORDER BY UploadedTimestamp DESC, PhotoID DESC
+                LIMIT 1;
+        """
+        
+            cursor.execute(sql, [turtle_id])
+            return cursor.fetchone()

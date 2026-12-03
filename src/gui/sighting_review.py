@@ -4,6 +4,7 @@ from db.api import TurtleApi
 from turtletypes.turtle import Turtle
 from gui.associate_new_turtle_with_sighting_popup import AssosciateNewTurtleWithSightingPopup
 from gui.display_photos_associated_with_sighting import DisplayPhotosAssociatedWithSighting
+from gui.display_most_recent_photo_associated_with_turtle import DisplayMostRecentPhotoAssociatedWithTurtle
 
 class SightingReviewFrame(ttk.Frame):
     def __init__(self, parent, api : TurtleApi):
@@ -23,8 +24,45 @@ class SightingReviewFrame(ttk.Frame):
         self.main_panel.add(self.list_frame, weight=1)
 
         # Right panel - Sighting details
-        self.details_frame = ttk.Frame(self.main_panel, padding=10)
-        self.main_panel.add(self.details_frame, weight=1)
+        self.right_panel = ttk.Frame(self.main_panel)
+
+        self.details_canvas = tk.Canvas(
+            self.right_panel,
+            highlightthickness=0
+        )
+
+        self.details_scrollbar = ttk.Scrollbar(
+            self.right_panel,
+            orient="vertical",
+            command=self.details_canvas.yview
+        )
+
+        self.details_canvas.configure(
+            yscrollcommand=self.details_scrollbar.set
+        )
+
+        self.details_scrollbar.pack(side="right", fill="y")
+        self.details_canvas.pack(side="left", fill="both", expand=True)
+
+        self.details_frame = ttk.Frame(self.details_canvas, padding=10)
+
+        self.details_canvas_window = self.details_canvas.create_window(
+            (0, 0),
+            window=self.details_frame,
+            anchor="nw"
+        )
+        
+        self.details_frame.bind(
+            "<Configure>",
+            self.on_details_frame_configure
+        )
+
+        self.details_canvas.bind(
+            "<Configure>",
+            self.on_details_canvas_configure
+        )
+        
+        self.main_panel.add(self.right_panel, weight=1)
         
         # The treeview within the list_frame        
         columns = ("datetimesubmitted", "turtlecondition", "turtleactivity", "sighting_id", "submitted_by")
@@ -48,16 +86,16 @@ class SightingReviewFrame(ttk.Frame):
         self.sightings_tree.column("sighting_id", width=60, anchor="center")
         self.sightings_tree.column("submitted_by", width=100)
         
-        # Vertical scrollbar
-        self.scrollbar = ttk.Scrollbar(
+        # Vertical scrollbar Left Side
+        self.left_scrollbar = ttk.Scrollbar(
             self.list_frame,
             orient="vertical",
             command=self.sightings_tree.yview
         )
 
-        # Connect the Treeview and scrollbar
+        # Connect the Treeview and left scrollbar
         self.sightings_tree.configure(
-            yscrollcommand=self.scrollbar.set
+            yscrollcommand=self.left_scrollbar.set
         )
 
         self.sightings_tree.pack(
@@ -66,7 +104,7 @@ class SightingReviewFrame(ttk.Frame):
             expand=True
         )
 
-        self.scrollbar.pack(
+        self.left_scrollbar.pack(
             side="right",
             fill="y"
         )
@@ -114,7 +152,7 @@ class SightingReviewFrame(ttk.Frame):
 )
         self.coordinates_label.pack(anchor="w", pady=5)
         
-        # This is where we'll display the picture
+        # This is where we'll display the picture associated with the sighting
         self.photodisplay = DisplayPhotosAssociatedWithSighting(self.details_frame, self.api)
         
         # This is the turtle dropdown here
@@ -128,6 +166,11 @@ class SightingReviewFrame(ttk.Frame):
             self.details_frame,
             state="readonly"
         )
+        self.turtle_selection.bind(
+            "<<ComboboxSelected>>",
+            self.on_turtle_selected
+        )
+            
         self.turtle_selection.pack(anchor="w", fill="x")
 
         self.turtle_selection["values"] = list(self.turtles_by_display.keys())
@@ -148,6 +191,22 @@ class SightingReviewFrame(ttk.Frame):
         )
         self.create_turtle_button.pack(anchor="w", pady=10)
         
+        # This is where we'll display the picture of an existing, selected turtle
+        self.existingturtlephotodisplay = DisplayMostRecentPhotoAssociatedWithTurtle(self.details_frame, self.api)
+        
+    # Just for the scrollbar
+    def on_details_frame_configure(self, event):
+        self.details_canvas.configure(
+            scrollregion=self.details_canvas.bbox("all")
+        )
+
+    # Just for the scrollbar
+    def on_details_canvas_configure(self, event):
+        self.details_canvas.itemconfigure(
+            self.details_canvas_window,
+            width=event.width
+        )
+    
     def refresh_sightings(self):
         # Remove existing Treeview entries
         for item in self.sightings_tree.get_children():
@@ -225,6 +284,16 @@ class SightingReviewFrame(ttk.Frame):
         self.photodisplay.update_image(selected_sighting_id)
 
         
+    def on_turtle_selected(self, event):
+        selected_turtle_string = self.turtle_selection.get()
+        
+        if not selected_turtle_string:
+            return
+        
+        turtle_id = self.turtles_by_display[selected_turtle_string]
+        
+        self.existingturtlephotodisplay.update_image(turtle_id)
+        
     def associate_sighting(self):
         selection = self.sightings_tree.selection()
 
@@ -289,3 +358,5 @@ class SightingReviewFrame(ttk.Frame):
             self.api,
             sighting_id,
         )
+        
+    
