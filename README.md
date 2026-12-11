@@ -2,7 +2,7 @@
 You need Python 3, and you need the MySQL connector, which you can install with:
 
 ```bash
-pip install --user mysql-connector-python tkcalendar pillow
+pip install --user mysql-connector-python tkcalendar pillow tkintermapview
 ```
 
 ## What are we installing with PIP?
